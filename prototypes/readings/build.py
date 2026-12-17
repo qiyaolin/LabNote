@@ -22,4 +22,5 @@ def render(local):
     return html
 
 (out/'LabNote-Readings.html').write_text(render(True),encoding='utf-8')
-(out/'labnote-readings.html').write_text(render(False),encoding='utf-8')
+(out/'hosted').mkdir(exist_ok=True)
+(out/'hosted'/'labnote-readings.html').write_text(render(False),encoding='utf-8')

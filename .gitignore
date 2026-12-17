@@ -22,3 +22,26 @@ experiments/
 protocols/
 
 /Preview/
+
+# Personal inputs, local credentials and repository backups
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.bundle
+*.dna
+*.ab1
+*.fasta
+*.fastq*
+*.tif
+*.tiff
+*.czi
+*.lif
+*.nd2
+*.docx
+*.xlsx
+*.pdf
+*.zip
+/LabNote-Demo/
+/private/

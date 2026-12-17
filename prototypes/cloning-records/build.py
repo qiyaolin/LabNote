@@ -20,5 +20,7 @@ def render(offline):
         return fragment
     return read('head.html') + fragment + '\n</body></html>\n'
 
-(out/'labnote-cloning-notebook.html').write_text(render(False),encoding='utf-8')
+# Windows treats names differing only in case as the same file.
+(out/'hosted').mkdir(exist_ok=True)
+(out/'hosted'/'labnote-cloning-notebook.html').write_text(render(False),encoding='utf-8')
 (out/'LabNote-Cloning-Notebook.html').write_text(render(True),encoding='utf-8')

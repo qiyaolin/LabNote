@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     out=Path(tmp)
     subprocess.run([sys.executable,source/"build.py",tmp],check=True)
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
-    test(browser,(out/"LabNote-Cloning-Notebook.html").read_text(),False)
+    test(browser,(out/"LabNote-Cloning-Notebook.html").read_text(encoding="utf-8"),False)
     host='<!DOCTYPE html><style>body{margin:0}html{color-scheme:dark}</style><script>window.openai={setWidgetState:async s=>window.snapshot=s}</script>'
-    test(browser,host+(out/"labnote-cloning-notebook.html").read_text(),True)
+    test(browser,host+(out/"hosted"/"labnote-cloning-notebook.html").read_text(encoding="utf-8"),True)
     browser.close()
