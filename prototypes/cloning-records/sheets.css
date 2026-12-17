@@ -1,0 +1,57 @@
+
+#ln-clone .sheet-inset{gap:14px}
+#ln-clone .ledger>.inset+.focus-tabs{padding-top:0;border-top:1px solid var(--edge2);background:var(--soft)}
+#ln-clone .item-table{border:1px solid var(--edge);border-radius:10px}
+#ln-clone .item-row{display:grid;width:100%;gap:10px;grid-template-columns:1.3fr .68fr 1.85fr 1.05fr;align-items:center;border-radius:0;padding:11px 13px;border:0;border-top:1px solid var(--edge2);text-align:left;font-size:13px;font-weight:400;line-height:1.45}
+#ln-clone .item-row:last-child{border-radius:0 0 9px 9px}
+#ln-clone .item-row .item-name b{font-size:14px}
+#ln-clone .item-row .item-name small{margin-top:2px}
+#ln-clone .item-row[aria-pressed=true]{color:var(--ink);background:var(--wash);box-shadow:inset 3px 0 var(--seal)}
+#ln-clone .item-row[aria-pressed=true] .item-name b{color:var(--seal)}
+#ln-clone .item-count{font-size:12px;display:flex;align-items:center;justify-content:space-between;color:var(--sub)}
+#ln-clone .item-count svg{width:13px}
+#ln-clone .item-row[aria-pressed=true] .item-count{color:var(--seal);font-weight:600}
+#ln-clone .item-alias{font-variant-numeric:tabular-nums}
+#ln-clone .row-head{font-size:12px;color:var(--sub);background:var(--soft);padding-block:7px;border-radius:9px 9px 0 0;border:0}
+#ln-clone .object-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));align-items:start;gap:10px}
+#ln-clone .object-edit{padding:15px 0;border-bottom:1px solid var(--edge);border-top:1px solid var(--edge2)}
+#ln-clone .object-edit h3{font-size:18px}
+#ln-clone .text-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ln-clone .source-position span{font-size:13px;display:block;margin-top:4px}
+#ln-clone .citations{background:var(--soft);border-radius:8px;padding:4px 12px}
+#ln-clone .trace{padding:8px 0;display:flex;justify-content:space-between;text-align:left;background:transparent;color:var(--ink);width:100%;border:none;border-top:1px solid var(--edge);border-radius:0}
+#ln-clone .trace b{display:block;margin-top:3px;font-weight:560}
+#ln-clone .trace svg{color:var(--seal)}
+#ln-clone .citation summary{padding:3px 0 10px}
+#ln-clone .source-choices .pick{display:grid;grid-template-columns:24px 1fr}
+#ln-clone .row-description{padding:9px 12px;margin-block:7px;background:var(--soft);border-radius:8px;font-size:13px}
+#ln-clone .row-description .ln-line{justify-content:space-between}
+#ln-clone .object-edit .field textarea{white-space:pre-wrap;resize:vertical}
+@container journal (max-width:860px){
+  #ln-clone .item-row{grid-template-columns:1.25fr .62fr 1.5fr .88fr;gap:7px;padding:9px}
+}
+@container journal (max-width:570px){
+  #ln-clone .item-row{grid-template-columns:1fr auto;gap:3px 8px;padding:9px 11px}
+  #ln-clone .item-row .item-name{grid-column:1;grid-row:1/3}
+  #ln-clone .item-alias{grid-column:2;text-align:right}
+  #ln-clone .item-count{grid-column:2;grid-row:2;gap:4px}
+  #ln-clone .item-text{grid-column:1/-1;font-size:12px;margin-top:1px}
+  #ln-clone .row-head{display:none}
+  #ln-clone .item-table button:first-of-type{border-top:none;border-radius:9px 9px 0 0}
+  #ln-clone .text-pair{grid-template-columns:1fr}
+  #ln-clone .object-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ln-clone .source-position{grid-column:1/-1}
+  #ln-clone .object-edit .ln-line{gap:7px}
+  #ln-clone .sheet-inset{gap:11px}
+  #ln-clone .object-edit h3{font-size:16px}
+}
+#ln-clone .compare-line{display:grid;grid-template-columns:1.1fr 1fr 1.4fr 1.2fr;gap:12px;align-items:start;text-align:left;width:100%;border:0;border-top:1px solid var(--edge);padding:14px 10px;border-radius:0;line-height:1.5}
+#ln-clone .compare-line:hover:not(.row-head){background:var(--wash)}
+#ln-clone .compare-line small{margin-top:2px}
+#ln-clone .sheet-inset>.apart:first-child{gap:4px}
+@container journal (max-width:650px){
+  #ln-clone .compare-line{grid-template-columns:1fr 1fr;padding-inline:2px}
+  #ln-clone .compare-line.row-head{display:none}
+  #ln-clone .compare-line>span:nth-child(3):before{content:'实际记录';display:block;font-size:12px;color:var(--sub)}
+  #ln-clone .compare-line>span:nth-child(4):before{content:'原件';display:block;font-size:12px;color:var(--sub)}
+}

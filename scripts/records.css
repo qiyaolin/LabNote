@@ -1,0 +1,72 @@
+/* Archive view. Connections in the rail describe explicit record links only. */
+.archive-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:var(--gap);align-items:start}
+.arc-timeline {list-style:none;padding:19px 22px 0 31px}
+.arc-timeline li {position:relative;border-left:2px solid #dbe6eb;padding:0 0 20px 22px}
+.arc-timeline li:last-child {border-color:transparent}
+.arc-timeline li:before {content:"";position:absolute;left:-7px;top:5px;width:8px;height:8px;border:2px solid var(--teal);border-radius:50%;background:white;box-shadow:0 0 0 4px white}
+.arc-timeline li:last-child:before {background:var(--teal)}
+.arc-timeline h3 {font-weight:630;letter-spacing:-.01em}
+.arc-event>.flex+.flex {margin-top:4px}
+.arc-event>.small b {color:var(--ink)}
+.arc-meta {font-size:12px;color:var(--muted);margin-top:6px}
+.arc-meta a {font-weight:600}
+.arc-item {margin-top:12px;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:12px 15px;font-size:13px}
+.arc-unlinked {padding:0 21px 18px}
+.arc-item .mono {font-size:13px}
+.arc-item .badge {margin-left:auto}
+.arc-item dl {display:grid;grid-template-columns:minmax(76px,23%) minmax(0,1fr);gap:4px 10px;margin:10px 0 0}
+.arc-item dl:empty {display:none}
+.arc-item dt {color:var(--muted)}
+.arc-item dd {margin:0}
+.arc-event,.arc-item {scroll-margin-block:80px}
+.arc-item.marked,.arc-timeline li.marked>.arc-event {background:var(--butter);box-shadow:0 0 0 4px var(--butter);outline:1px solid #efc582;border-radius:9px}
+.arc-timeline li.marked>.arc-event {padding:8px}
+.missing-link {background:var(--butter);color:var(--amber);padding:10px 14px;margin-bottom:var(--gap);border-radius:9px}
+.arc-registered {padding:15px 20px 18px;font-size:13px}
+.arc-registered+.arc-registered {border-top:1px solid var(--line)}
+.arc-registered .badge {font-size:14px;border-radius:7px;padding:7px 10px}
+.arc-registered p {margin:12px 0 3px}
+.arc-registered a {font-weight:620}
+.arc-links h3 {padding:8px 20px;background:var(--wash);color:var(--muted);font-size:12px}
+.arc-links h3 span {font-weight:400;margin-left:4px}
+.arc-links>div {padding:0 20px}
+.arc-links>div+div {border-top:1px solid #e9eef2}
+.arc-link {display:flex;align-items:center;color:var(--ink);font-size:13px;font-weight:600;gap:10px;padding:11px 0}
+.arc-link:hover {color:var(--teal);text-decoration:none}
+.arc-link small {display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.arc-link .icon {color:#8397a5;width:14px}
+.arc-targets {display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px}
+.arc-targets>a:not(.badge) {background:var(--mint);font-size:12px;font-weight:550;max-width:100%;padding:4px 8px;border-radius:6px}
+.arc-overview {display:grid;grid-template-columns:1fr 1fr;padding:17px 20px;gap:14px;align-items:center}
+.arc-overview>div {min-width:0}
+.arc-overview .flex:not(:empty) {margin-top:11px}
+.arc-summary {display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.arc-summary+.arc-summary {margin-top:10px}
+.arc-summary span:last-child {margin-left:auto}
+.arc-summary .mono {font-weight:600}
+@media(max-width:1050px){
+  .archive-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:900px){
+  .arc-overview {grid-template-columns:minmax(0,1fr);padding:15px}
+}
+@media(max-width:600px){
+  .arc-timeline {padding:15px 15px 0 20px}
+  .arc-timeline li {padding-left:15px}
+  .arc-item {padding:11px}
+  .arc-unlinked {padding:0 14px 14px}
+  .arc-item .badge {margin-left:0}
+  .arc-links h3,.arc-links>div,.arc-registered {padding-inline:14px}
+  .arc-targets>a:not(.badge),.arc-overview .badge {padding-block:8px}
+  .arc-item dl {grid-template-columns:72px minmax(0,1fr);font-size:12px}
+}
+@media(max-width:670px) {
+  .arc-samples thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .arc-samples,.arc-samples tbody,.arc-samples tr {display:block}
+  .arc-samples tr {padding:11px 15px;border-top:1px solid var(--line)}
+  .arc-samples td {display:grid;grid-template-columns:minmax(90px,32%) minmax(0,1fr);gap:2px 7px;padding:4px 0;align-items:baseline;border:none}
+  .arc-samples td:before {content:attr(data-label);color:var(--muted);font-size:12px;font-weight:540}
+  .arc-samples td br {display:none}
+  .arc-samples td a {grid-column:2;width:fit-content;padding-block:6px}
+  .arc-samples td a:not(.badge) {padding-block:2px}
+}

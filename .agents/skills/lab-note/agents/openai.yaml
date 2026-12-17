@@ -1,0 +1,5 @@
+interface:
+  display_name: "LabNote 实验规划与执行"
+  short_description: "提前规划实验细节，执行时补充实测与变更，随工作生成英文记录草稿"
+  brand_color: "#087F75"
+  default_prompt: "请用 $lab-note 汇总今天各实验的计划。先列实验台前要做的具体操作、对象、上次停在哪里和今天做到哪里。保留预约时间，共同工作只列一次。另列确已排期的分析和整理工作，以及受阻和此前未完成的事项。"

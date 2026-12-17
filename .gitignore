@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+# Accidental exports and private workspace artifacts
+*.db
+*.db-*
+*.sqlite*
+*.labnote.json
+*-full-[0-9][0-9].png
+*-full-[0-9][0-9].svg
+*-cropped.png
+*-cropped.svg
+LabNote-Private/
+backups/
+attachments/
+drafts/
+dashboard/
+daily/
+experiments/
+protocols/
+
+/Preview/

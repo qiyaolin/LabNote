@@ -1,0 +1,104 @@
+<div id="ln-readings" lang="zh-CN" aria-label="LabNote · 读数记录示例">
+  <header class="nr-bar">
+    <strong class="nr-brand">
+      <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="var(--nr-teal)"/>
+        <path fill="var(--nr-on)" d="m5.5 10 10.5-5 10.5 5L16 15Z"/>
+        <path fill="var(--nr-mint)" d="M5.5 14 16 19l10.5-5v3.5L16 22 5.5 17.5Z"/>
+        <path fill="var(--nr-on)" d="M5.5 21 16 26l10.5-5v3L16 29 5.5 24Z"/>
+      </svg>LabNote
+    </strong>
+    <span class="nr-split"></span>
+    <button data-action="day" class="nr-ghost" aria-label="工作台"><i data-i="grid"></i>工作台</button>
+    <span class="nr-here"><i data-i="right"></i>当前工作</span>
+    <span class="nr-demo">示例数据</span>
+    <div class="nr-file" data-local>
+      <button data-action="open" class="nr-ghost" aria-label="打开副本"><i data-i="folder"></i><span>打开副本</span></button>
+      <input type="file" accept=".json,application/json" aria-label="选择已保存的读数副本" hidden>
+      <button data-action="save" class="nr-solid" aria-label="保存副本"><i data-i="save"></i><span>保存副本</span></button>
+    </div>
+  </header>
+  <div class="nr-wrap">
+    <div class="nr-title">
+      <div>
+        <div class="nr-title-line"><h1>NanoDrop 读数</h1><span class="nr-code" lang="en">ND-015</span></div>
+        <div class="nr-date"><i data-i="calendar"></i><time datetime="2026-12-15">2026 年 12 月 15 日</time> · 周二</div>
+      </div>
+      <nav class="nr-pages" aria-label="当前工作">
+        <button data-action="entry"><i data-i="table"></i>录入读数</button>
+        <button data-action="draft"><i data-i="file"></i>英文草稿</button>
+        <button data-action="history"><i data-i="clock"></i>修改历史</button>
+      </nav>
+    </div>
+    <div data-notice role="status" aria-live="polite" hidden></div>
+    <div data-error role="alert" hidden></div>
+    <div class="nr-replace" hidden data-replace>
+      <span>打开副本将替换当前示例，未保存的改动会丢失。</span>
+      <button data-action="cancel">取消</button><button data-action="replace">打开并替换</button>
+    </div>
+    <div class="nr-grid">
+      <aside class="nr-panel nr-list" aria-label="样本清单">
+        <div class="nr-meter">
+          <div class="nr-line"><h2>录入进度</h2><span data-count aria-live="polite"></span></div>
+          <div class="nr-track" role="progressbar" aria-label="已录浓度" aria-valuemin="0" aria-valuemax="6" aria-valuenow="2"><span></span></div>
+        </div>
+        <div class="nr-groups" aria-label="样本组"></div>
+        <div class="nr-side-bottom"><button data-action="next" class="nr-solid"><i data-i="pen"></i><span>继续录入</span></button></div>
+      </aside>
+      <main class="nr-panel nr-stage">
+        <section data-section="entry" aria-label="样本读数">
+          <div class="nr-local-top">
+            <div class="nr-line"><h2 data-which>全部样本</h2><span class="nr-muted" data-size></span></div>
+            <button class="nr-ghost nr-toggle" data-action="ratios" aria-expanded="false" aria-pressed="false" aria-controls="nr-raw">
+              <span class="nr-switch" aria-hidden="true"></span>显示比值<span class="nr-muted">选填</span>
+            </button>
+          </div>
+          <div id="nr-raw">
+            <div class="nr-row nr-labels">
+              <span>样本</span><span>浓度 <span class="nr-unit">ng/µL</span></span>
+              <span class="nr-optional">A260/A280</span><span class="nr-optional">A260/A230</span><span>状态</span>
+            </div>
+            <div data-rows></div>
+          </div>
+          <div class="nr-bottom">
+            <span class="nr-key"><kbd>Enter</kbd> 跳到同列下一行</span>
+            <span class="nr-touch">点样本名定位浓度</span>
+            <button data-action="undo" class="nr-ghost" disabled><i data-i="undo"></i>撤销上次修改</button>
+          </div>
+        </section>
+        <section data-section="draft" hidden aria-label="英文记录草稿">
+          <div class="nr-local-top"><h2>英文草稿</h2><div class="nr-tools">
+            <button data-action="copy"><i data-i="copy"></i>复制</button>
+            <button data-action="text" class="nr-solid" data-local><i data-i="download"></i>导出 TXT</button>
+          </div></div>
+          <p class="nr-missing" data-missing></p>
+          <div class="nr-document"><pre data-draft lang="en"></pre></div>
+        </section>
+        <section data-section="history" hidden aria-label="修改历史">
+          <div class="nr-local-top"><h2>修改历史</h2><span class="nr-muted">本机时间 · 新到旧</span></div>
+          <div data-history></div>
+        </section>
+        <section data-section="day" hidden aria-label="工作台">
+          <div class="nr-local-top"><h2>今日工作</h2><span class="nr-muted">1 项</span></div>
+          <div class="nr-overview">
+            <div class="nr-over-head"><span class="nr-app-icon"><i data-i="table"></i></span><div><h2>NanoDrop 读数</h2><span class="nr-muted" data-dayline></span></div></div>
+            <div data-overrows></div>
+            <div class="nr-tools"><button data-action="preview"><i data-i="file"></i>英文草稿</button>
+              <button data-action="resume" class="nr-solid">打开工作页<i data-i="right"></i></button></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer class="nr-foot"><i data-i="shield"></i><span data-savehint>虚构样本 · 仅在本页试用</span></footer>
+  </div>
+</div>
+<style>
+/*STYLE*/
+</style>
+<script>
+(()=>{
+'use strict';
+const root=document.getElementById('ln-readings');
+/*SCRIPT*/
+})();
+</script>

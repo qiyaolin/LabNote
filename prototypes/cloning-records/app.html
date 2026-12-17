@@ -1,0 +1,31 @@
+<div id="ln-clone" lang="zh-CN" aria-label="LabNote Cloning 记录原型">
+  <header class="ln-bar">
+    <div class="ln-brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--seal)"/><path fill="var(--white)" d="m5.5 10 10.5-5 10.5 5L16 15Z"/><path fill="var(--mint)" d="M5.5 14 16 19l10.5-5v3.5L16 22 5.5 17.5Z"/><path fill="var(--white)" d="M5.5 21 16 26l10.5-5v3L16 29 5.5 24Z"/></svg>LabNote</div>
+    <nav aria-label="工作视图">
+      <button data-go="day">工作台</button>
+      <button data-go="work">当前工作</button>
+      <button data-go="files">构建体档案</button>
+      <button data-go="brief">收工简报</button>
+    </nav>
+    <span class="ln-demo">离线示例</span>
+  </header>
+  <div class="ln-top" data-top></div>
+  <div class="ln-alert" data-alert role="status" aria-live="polite" hidden></div>
+  <main></main>
+  <footer><span data-foot>虚构项目 · 未连接正式库</span><div class="ln-line">
+    <button data-go="history">更改历史</button><button data-go="open">打开副本</button>
+    <input type="file" accept=".json,application/json" data-bundle hidden>
+    <button data-go="save">保存副本</button>
+  </div></footer>
+</div>
+<style>
+/*STYLE*/
+</style>
+<script>
+(()=>{
+'use strict';
+const root=document.getElementById('ln-clone');
+/*SCRIPT*/
+draw();
+})();
+</script>

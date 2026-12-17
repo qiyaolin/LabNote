@@ -1,0 +1,737 @@
+[
+  {
+    "id": "IDX-01",
+    "kind": "protocol",
+    "date": "2026-12-01",
+    "title": "Image index review",
+    "family": "Image index",
+    "version": 1,
+    "status": "archived",
+    "steps": [
+      "Match the archive entry to its repeat label.",
+      "Copy the field names into the image index."
+    ]
+  },
+  {
+    "id": "WB-TPL",
+    "kind": "protocol",
+    "date": "2026-12-02",
+    "title": "Blot panel review",
+    "family": "Blot panel review",
+    "version": 1,
+    "status": "template",
+    "notes": "Empty template awaiting a reviewed checklist."
+  },
+  {
+    "id": "DS-01",
+    "kind": "design",
+    "date": "2026-12-03",
+    "title": "Junction Atlas field annotations",
+    "status": "active",
+    "objective": "Check whether each annotated region can be traced to a single source field.",
+    "hypothesis": "A reviewer can identify each field from its repeat and field labels together.",
+    "groups": "Reference set and comparison set in each repeat.",
+    "controls": "The original archive captions serve as the reference for matching labels.",
+    "replicates": "Two independent batches, A17 (R01) and B24 (R02). Fields and regions belong to their parent repeat.",
+    "readouts": "Count of uniquely matched fields and unresolved aliases per repeat.",
+    "data_plan": "Keep both image indexes. Link each annotation review to its own imaging record and report the two counts separately.",
+    "protocol_id": "IDX-01",
+    "notes": "All names, observations and counts in this demonstration are fictional."
+  },
+  {
+    "id": "C-A17",
+    "kind": "culture",
+    "date": "2026-12-03",
+    "title": "A17 source",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "start",
+    "passage": "P4",
+    "vessel": "A17-0",
+    "location": "Registry A",
+    "notes": "Fictional batch for the first image set.",
+    "links": ["DS-01"]
+  },
+  {
+    "id": "C-A17A",
+    "kind": "culture",
+    "date": "2026-12-05",
+    "title": "Image set",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "split",
+    "parent_id": "C-A17",
+    "passage": "P4",
+    "vessel": "A17-A"
+  },
+  {
+    "id": "C-A17B",
+    "kind": "culture",
+    "date": "2026-12-05",
+    "title": "Blot set",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "split",
+    "parent_id": "C-A17",
+    "passage": "P4",
+    "vessel": "A17-B"
+  },
+  {
+    "id": "C-A17C",
+    "kind": "culture",
+    "date": "2026-12-05",
+    "title": "Reserve",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "split",
+    "parent_id": "C-A17",
+    "passage": "P4",
+    "vessel": "A17-C"
+  },
+  {
+    "id": "C-A17F",
+    "kind": "culture",
+    "date": "2026-12-06",
+    "title": "Reserve archive",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "freeze",
+    "parent_id": "C-A17C",
+    "passage": "P4",
+    "vessel": "A17-C",
+    "location": "Archive A · slot 12"
+  },
+  {
+    "id": "C-B24",
+    "kind": "culture",
+    "date": "2026-12-07",
+    "title": "B24 source",
+    "batch": "B24",
+    "cell_line": "Atlas EC",
+    "event": "start",
+    "passage": "P3",
+    "vessel": "B24-0",
+    "location": "Registry B",
+    "notes": "Fictional batch for the second image set.",
+    "links": ["DS-01"]
+  },
+  {
+    "id": "C-M08",
+    "kind": "culture",
+    "date": "2026-12-07",
+    "title": "M08 source",
+    "batch": "M08",
+    "cell_line": "Mora EC",
+    "event": "start",
+    "passage": "P6",
+    "vessel": "M08-0",
+    "location": "Registry M",
+    "notes": "Fictional batch with two branches."
+  },
+  {
+    "id": "C-V31",
+    "kind": "culture",
+    "date": "2026-12-08",
+    "title": "V31 source",
+    "batch": "V31",
+    "cell_line": "Vale EC",
+    "event": "start",
+    "passage": "P2",
+    "vessel": "V31-A",
+    "location": "Registry V",
+    "action": "Opened the overview index.",
+    "notes": "Fictional batch for the overview series."
+  },
+  {
+    "id": "C-A17I",
+    "kind": "culture",
+    "date": "2026-12-08",
+    "title": "R01 imaging",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "transfer",
+    "parent_id": "C-A17A",
+    "passage": "P4",
+    "vessel": "A17-A",
+    "action": "Linked four image fields.",
+    "run_id": "IMG-01"
+  },
+  {
+    "id": "IMG-01",
+    "kind": "run",
+    "date": "2026-12-08",
+    "title": "A17 image index",
+    "assay": "Imaging",
+    "status": "done",
+    "design_id": "DS-01",
+    "repeat": "R01",
+    "protocol_id": "IDX-01",
+    "culture_ids": ["C-A17I"],
+    "steps": [
+      {"step": 1, "status": "done", "actual": "Archive entry A17 matched R01."},
+      {"step": 2, "status": "done", "actual": "Indexed fields F01 through F04."}
+    ],
+    "samples": [
+      {"position": "F01–F02", "sample": "Reference", "culture_id": "C-A17I"},
+      {"position": "F03–F04", "sample": "Comparison", "culture_id": "C-A17I"}
+    ],
+    "settings": "Source metadata retained in the archive.",
+    "fields_of_view": "F01, F02, F03, F04",
+    "result": "All four entries have distinct captions."
+  },
+  {
+    "id": "AN-01",
+    "kind": "run",
+    "date": "2026-12-09",
+    "title": "A17 region review",
+    "status": "done",
+    "assay": "Analysis",
+    "design_id": "DS-01",
+    "repeat": "R01",
+    "links": ["IMG-01"],
+    "analysis_version": "Atlas annotations v1.2",
+    "rois": "R01-A through R01-D, one per field",
+    "result": "Four of four fields matched. No unresolved aliases."
+  },
+  {
+    "id": "C-B24P",
+    "kind": "culture",
+    "date": "2026-12-09",
+    "title": "B24 passage",
+    "batch": "B24",
+    "cell_line": "Atlas EC",
+    "event": "passage",
+    "parent_id": "C-B24",
+    "passage": "P4",
+    "vessel": "B24-A",
+    "action": "Verified the P4 label."
+  },
+  {
+    "id": "C-M08P",
+    "kind": "culture",
+    "date": "2026-12-09",
+    "title": "M08 passage",
+    "batch": "M08",
+    "cell_line": "Mora EC",
+    "event": "passage",
+    "parent_id": "C-M08",
+    "passage": "P7",
+    "vessel": "M08-1",
+    "action": "Matched both labels to P7."
+  },
+  {
+    "id": "C-M08PA",
+    "kind": "culture",
+    "date": "2026-12-09",
+    "title": "Main branch",
+    "batch": "M08",
+    "cell_line": "Mora EC",
+    "event": "split",
+    "parent_id": "C-M08P",
+    "passage": "P7",
+    "vessel": "M08-A",
+    "location": "Registry M",
+    "status": "active"
+  },
+  {
+    "id": "C-M08PB",
+    "kind": "culture",
+    "date": "2026-12-09",
+    "title": "Reference branch",
+    "batch": "M08",
+    "cell_line": "Mora EC",
+    "event": "split",
+    "parent_id": "C-M08P",
+    "passage": "P7",
+    "vessel": "M08-B"
+  },
+  {
+    "id": "C-R52",
+    "kind": "culture",
+    "date": "2026-12-09",
+    "title": "R52 source",
+    "batch": "R52",
+    "cell_line": "Reed EC",
+    "event": "start",
+    "passage": "P5",
+    "vessel": "R52-A",
+    "location": "Registry R",
+    "notes": "Fictional archive batch."
+  },
+  {
+    "id": "OBS-04",
+    "kind": "observation",
+    "date": "2026-12-10",
+    "title": "V31 first overview",
+    "culture_id": "C-V31",
+    "confluency": "55%",
+    "morphology": "Small gaps near the rim.",
+    "action": "Indexed the first overview."
+  },
+  {
+    "id": "IDX-02",
+    "kind": "protocol",
+    "date": "2026-12-10",
+    "title": "Image index review",
+    "family": "Image index",
+    "version": 2,
+    "status": "active",
+    "steps": [
+      "Match the archive entry to its repeat label.",
+      "Copy the field names into the image index.",
+      "Flag duplicate or missing aliases for review."
+    ],
+    "notes": "Added an alias check. Existing R01 records retain version 1."
+  },
+  {
+    "id": "C-A17W",
+    "kind": "culture",
+    "date": "2026-12-10",
+    "title": "Blot panel",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "transfer",
+    "parent_id": "C-A17B",
+    "passage": "P4",
+    "vessel": "A17-B",
+    "action": "Linked both blot panels.",
+    "run_id": "WB-01"
+  },
+  {
+    "id": "WB-01",
+    "kind": "run",
+    "date": "2026-12-10",
+    "title": "A17 blot panel index",
+    "assay": "WB",
+    "status": "done",
+    "culture_ids": ["C-A17W"],
+    "antibodies": "Archive labels AB-A and AB-B",
+    "samples": [
+      {"position": "Panel A", "sample": "A17-B", "culture_id": "C-A17W", "result": "Caption verified"},
+      {"position": "Panel B", "sample": "A17-B", "culture_id": "C-A17W", "result": "Caption awaiting review"}
+    ],
+    "result": "Both panels are indexed. Panel B still needs a caption check."
+  },
+  {
+    "id": "OBS-03",
+    "kind": "observation",
+    "date": "2026-12-11",
+    "title": "B24 overview",
+    "culture_id": "C-B24P",
+    "confluency": "65%",
+    "morphology": "Even across the center.",
+    "action": "Filed the overview under R02."
+  },
+  {
+    "id": "C-M08E",
+    "kind": "culture",
+    "date": "2026-12-11",
+    "title": "Reference closed",
+    "batch": "M08",
+    "cell_line": "Mora EC",
+    "event": "end",
+    "parent_id": "C-M08PB",
+    "passage": "P7",
+    "vessel": "M08-B",
+    "action": "Closed the reference log."
+  },
+  {
+    "id": "OBS-05",
+    "kind": "observation",
+    "date": "2026-12-11",
+    "title": "R52 archive portrait",
+    "culture_id": "C-R52",
+    "morphology": "Uniform outline.",
+    "action": "Verified the archive caption."
+  },
+  {
+    "id": "COR-V1",
+    "kind": "design",
+    "date": "2026-12-10",
+    "title": "Coral · Original design",
+    "status": "archived",
+    "notes": "The first two entries in the Coral register reference this version."
+  },
+  {
+    "id": "COR-V2",
+    "kind": "design",
+    "date": "2026-12-13",
+    "title": "Coral · Revised design",
+    "status": "active",
+    "links": ["COR-V1"],
+    "notes": "A separate version of the same target. The earlier entries retain their original reference."
+  },
+  {
+    "id": "CT-A",
+    "kind": "construct",
+    "date": "2026-12-11",
+    "title": "Coral candidate set",
+    "project": "Junction Atlas",
+    "target": "Atlas A",
+    "status": "active",
+    "attempts": [
+      {"id": "T01", "date": "2026-12-11", "label": "Initial attempt", "status": "archived", "design_id": "COR-V1"},
+      {"id": "T02", "date": "2026-12-12", "label": "Repeat with original design", "status": "archived", "design_id": "COR-V1", "run_id": "PCR-01"},
+      {"id": "T03", "date": "2026-12-14", "label": "Revised design", "status": "done", "design_id": "COR-V2", "run_id": "GEL-01"}
+    ],
+    "candidates": [
+      {"id": "A-01", "label": "1", "attempt_id": "T02", "status": "archived", "run_id": "GEL-01", "position": "L1", "conclusion": "Label verified", "storage": "Coral register · card 01"},
+      {"id": "A-02", "label": "1", "attempt_id": "T03", "status": "archived", "run_id": "GEL-01", "position": "L2", "sequence_status": "confirmed", "benchling_id": "DEMO-017", "conclusion": "Confirmed by the reviewer", "storage": "Coral register · card 02"}
+    ]
+  },
+  {
+    "id": "INDEX-03",
+    "kind": "run",
+    "date": "2026-12-14",
+    "title": "Shared archive index",
+    "assay": "Other",
+    "status": "done",
+    "samples": [
+      {"position": "Row 1", "sample": "Coral archive entry", "construct_id": "CT-A", "benchling_id": "DEMO-017"},
+      {"position": "Row 2", "sample": "Indigo archive entry", "construct_id": "CT-B"}
+    ]
+  },
+  {
+    "id": "CT-B",
+    "kind": "construct",
+    "date": "2026-12-11",
+    "title": "Indigo candidate set",
+    "project": "Junction Atlas",
+    "target": "Atlas B",
+    "status": "active",
+    "attempts": [
+      {"date": "2026-12-12", "label": "Sample register", "status": "done", "run_id": "PCR-01"},
+      {"date": "2026-12-14", "label": "Lane assignment", "status": "done", "run_id": "GEL-01"}
+    ],
+    "candidates": [
+      {"id": "B-01", "status": "archived", "run_id": "GEL-01", "position": "L3", "conclusion": "Label verified", "storage": "Indigo register · card 01"},
+      {"id": "B-02", "status": "pending", "run_id": "GEL-01", "position": "L4", "conclusion": "Card number missing"}
+    ]
+  },
+  {
+    "id": "PCR-01",
+    "kind": "run",
+    "date": "2026-12-12",
+    "title": "Coral and Indigo sample register",
+    "assay": "PCR",
+    "status": "done",
+    "samples": [
+      {"position": "A1", "sample": "A-01", "construct_id": "CT-A"},
+      {"position": "A2", "sample": "Coral reference", "construct_id": "CT-A"},
+      {"position": "B1", "sample": "B-01", "construct_id": "CT-B"},
+      {"position": "B2", "sample": "B-02", "construct_id": "CT-B"}
+    ],
+    "result": "The register lists four distinct sample IDs across two constructs."
+  },
+  {
+    "id": "C-A17T",
+    "kind": "culture",
+    "date": "2026-12-12",
+    "title": "Reserve return",
+    "batch": "A17",
+    "cell_line": "Atlas EC",
+    "event": "thaw",
+    "parent_id": "C-A17F",
+    "passage": "P4",
+    "vessel": "A17-R",
+    "location": "Registry A",
+    "action": "Matched the reserve label.",
+    "status": "active"
+  },
+  {
+    "id": "C-V31P",
+    "kind": "culture",
+    "date": "2026-12-12",
+    "title": "V31 passage",
+    "batch": "V31",
+    "cell_line": "Vale EC",
+    "event": "passage",
+    "parent_id": "C-V31",
+    "passage": "P3",
+    "vessel": "V31-B",
+    "location": "Registry V",
+    "action": "Added the P3 index card.",
+    "status": "active"
+  },
+  {
+    "id": "C-R52F",
+    "kind": "culture",
+    "date": "2026-12-12",
+    "title": "R52 archive",
+    "batch": "R52",
+    "cell_line": "Reed EC",
+    "event": "freeze",
+    "parent_id": "C-R52",
+    "passage": "P5",
+    "vessel": "R52-F",
+    "location": "Archive R · slot 04",
+    "action": "Filed the archive card.",
+    "status": "frozen"
+  },
+  {
+    "id": "OBS-02",
+    "kind": "observation",
+    "date": "2026-12-13",
+    "title": "A17 reserve overview",
+    "culture_id": "C-A17T",
+    "confluency": "45%",
+    "morphology": "Open patches near the edge.",
+    "action": "Filed the first reserve view."
+  },
+  {
+    "id": "OBS-06",
+    "kind": "observation",
+    "date": "2026-12-13",
+    "title": "V31 second overview",
+    "culture_id": "C-V31P",
+    "confluency": "40%",
+    "morphology": "Scattered clusters.",
+    "action": "Indexed the second overview.",
+    "next_action": "Verify the V31-B caption."
+  },
+  {
+    "id": "C-B24I",
+    "kind": "culture",
+    "date": "2026-12-13",
+    "title": "R02 imaging",
+    "batch": "B24",
+    "cell_line": "Atlas EC",
+    "event": "transfer",
+    "parent_id": "C-B24P",
+    "passage": "P4",
+    "vessel": "B24-A",
+    "action": "Flagged the F03 alias.",
+    "run_id": "IMG-02"
+  },
+  {
+    "id": "IMG-02",
+    "kind": "run",
+    "date": "2026-12-13",
+    "title": "B24 image index",
+    "assay": "Imaging",
+    "status": "done",
+    "design_id": "DS-01",
+    "repeat": "R02",
+    "protocol_id": "IDX-02",
+    "culture_ids": ["C-B24I"],
+    "steps": [
+      {"step": 1, "status": "done", "actual": "Archive entry B24 matched R02."},
+      {"step": 2, "status": "done", "actual": "Indexed fields F01 through F04."},
+      {"step": 3, "status": "done", "actual": "Flagged F03.", "notes": "The caption and index list different aliases."}
+    ],
+    "samples": [
+      {"position": "F01–F02", "sample": "Reference", "culture_id": "C-B24I"},
+      {"position": "F03–F04", "sample": "Comparison", "culture_id": "C-B24I"}
+    ],
+    "fields_of_view": "F01, F02, F03, F04",
+    "deviations": "Version 2 adds an alias check to the original index review.",
+    "result": "F03 has two aliases, East and East-2. The other three entries agree."
+  },
+  {
+    "id": "AN-02",
+    "kind": "run",
+    "date": "2026-12-13",
+    "title": "B24 region review",
+    "status": "pending",
+    "assay": "Analysis",
+    "design_id": "DS-01",
+    "repeat": "R02",
+    "links": ["IMG-02"],
+    "analysis_version": "Atlas annotations v1.2",
+    "rois": "R02-A through R02-D, one per field",
+    "result": "Three of four fields matched. Region R02-C awaits confirmation of the F03 alias."
+  },
+  {
+    "id": "T-01",
+    "kind": "task",
+    "date": "2026-12-13",
+    "title": "Confirm the F03 alias",
+    "status": "deferred",
+    "links": ["IMG-02"],
+    "notes": "Waiting for the signed caption list."
+  },
+  {
+    "id": "DAY-01",
+    "kind": "daily",
+    "date": "2026-12-13",
+    "title": "B24 image review",
+    "plan": ["Index the second repeat and check its region labels."],
+    "completed": ["Indexed all four B24 fields and matched three region labels."],
+    "observations": ["F03 appears as East in the caption and East-2 in the index."],
+    "data": ["B24 index and region review, R02"],
+    "pending": ["Wait for the signed caption list before resolving F03."],
+    "tomorrow": ["Review both repeats together if the list arrives."],
+    "links": ["DS-01"]
+  },
+  {
+    "id": "GEL-01",
+    "kind": "run",
+    "date": "2026-12-14",
+    "title": "Shared Coral and Indigo lane map",
+    "assay": "Gel",
+    "status": "done",
+    "links": ["PCR-01"],
+    "attachments": ["attachments/demo-gel.svg"],
+    "samples": [
+      {"position": "L1", "sample": "A-01", "construct_id": "CT-A", "result": "Card 01"},
+      {"position": "L2", "sample": "A-02", "construct_id": "CT-A", "result": "Card 02"},
+      {"position": "L3", "sample": "B-01", "construct_id": "CT-B", "result": "Card 01"},
+      {"position": "L4", "sample": "B-02", "construct_id": "CT-B", "result": "Card number pending"}
+    ],
+    "result": "Four lanes mapped to two constructs. B-02 is missing its archive card number.",
+    "notes": "The attached illustration shows lane assignments only. It contains no measurements."
+  },
+  {
+    "id": "OBS-01",
+    "kind": "observation",
+    "date": "2026-12-14",
+    "title": "A17 reserve check",
+    "culture_id": "C-A17T",
+    "confluency": "60%",
+    "morphology": "Even across the field.",
+    "action": "Filed the second reserve view.",
+    "next_action": "Compare both reserve views."
+  },
+  {
+    "id": "OBS-07",
+    "kind": "observation",
+    "date": "2026-12-14",
+    "title": "M08 main branch check",
+    "culture_id": "C-M08PA",
+    "confluency": "70%",
+    "morphology": "Dense center, open edges.",
+    "action": "Updated the main branch log.",
+    "next_action": "Confirm the M08-A image ID."
+  },
+  {
+    "id": "IMG-03",
+    "kind": "run",
+    "date": "2026-12-13",
+    "title": "Microscopy of reference slides A and B",
+    "assay": "Imaging",
+    "status": "active",
+    "fields_of_view": "Slide A complete. Slide B fields F01 and F02 acquired. F03 and F04 remain.",
+    "notes": "This session is independent of the image indexes for IMG-01 and IMG-02."
+  },
+  {
+    "id": "WB-08",
+    "kind": "run",
+    "date": "2026-12-14",
+    "title": "Panel C · Gel 01",
+    "assay": "WB",
+    "status": "active",
+    "notes": "Samples prepared. WB-08 and WB-09 share Gel 01."
+  },
+  {
+    "id": "WB-09",
+    "kind": "run",
+    "date": "2026-12-14",
+    "title": "Panel D · Gel 01",
+    "assay": "WB",
+    "status": "active",
+    "notes": "Samples prepared. WB-08 and WB-09 share Gel 01."
+  },
+  {
+    "id": "T-09",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "Microscopy · Acquire fields F03 and F04 on slide B",
+    "status": "planned",
+    "start": "10:00",
+    "end": "11:00",
+    "links": ["IMG-03"]
+  },
+  {
+    "id": "T-10",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "WB · Gel 01 loading",
+    "status": "planned",
+    "notes": "One shared gel for both panels. Loading has not started.",
+    "links": ["WB-08", "WB-09"]
+  },
+  {
+    "id": "T-02",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "Index the shared gel map",
+    "status": "done",
+    "start": "08:45",
+    "end": "09:10",
+    "links": ["GEL-01"]
+  },
+  {
+    "id": "T-03",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "Log the A17 reserve check",
+    "status": "done",
+    "start": "09:20",
+    "end": "09:40",
+    "links": ["OBS-01"]
+  },
+  {
+    "id": "T-04",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "Review both image sets",
+    "status": "planned",
+    "start": "13:30",
+    "end": "14:15",
+    "depends_on": ["T-01"],
+    "preparation": "Have both annotation indexes and the signed caption list ready.",
+    "links": ["AN-01", "AN-02"]
+  },
+  {
+    "id": "T-05",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "Check the blot panel labels",
+    "status": "planned",
+    "start": "14:00",
+    "end": "14:30",
+    "preparation": "Open the caption register for panel B.",
+    "links": ["WB-01"]
+  },
+  {
+    "id": "T-06",
+    "kind": "task",
+    "date": "2026-12-14",
+    "title": "Find the missing Indigo card number",
+    "status": "planned",
+    "preparation": "Check the Indigo register for B-02.",
+    "links": ["CT-B", "GEL-01"]
+  },
+  {
+    "id": "T-07",
+    "kind": "task",
+    "date": "2026-12-15",
+    "title": "Summarize the two repeats",
+    "status": "planned",
+    "start": "10:00",
+    "end": "10:30",
+    "preparation": "Keep any unresolved labels visible in the summary.",
+    "links": ["DS-01", "AN-01", "AN-02"]
+  },
+  {
+    "id": "T-08",
+    "kind": "task",
+    "date": "2026-12-15",
+    "title": "Review the blot panel template",
+    "status": "planned",
+    "links": ["WB-TPL", "WB-01"]
+  },
+  {
+    "id": "DAY-02",
+    "kind": "daily",
+    "date": "2026-12-14",
+    "title": "Microscopy and shared WB gel",
+    "plan": ["Complete slide B imaging for IMG-03 (T-09).", "Gel 01 loading for WB-08 and WB-09 (T-10).", "Finish the lane map and A17 log.", "Review image and blot captions."],
+    "completed": ["Samples for WB-08 and WB-09 are prepared.", "Linked one four-lane map to both constructs.", "Logged the reserve observation under A17."],
+    "observations": ["The Indigo card for B-02 has no number."],
+    "data": ["Shared lane illustration, L1–L4", "A17 reserve note"],
+    "pending": ["Slide B fields F03 and F04 (T-09).", "Shared Gel 01 loading (T-10).", "Confirm the IMG-02 F03 alias before comparing repeats.", "Resolve the afternoon overlap and check panel B.", "Look up the Indigo card number."],
+    "tomorrow": ["Summarize R01 and R02 separately.", "Review the empty blot panel template."],
+    "links": ["T-09", "T-10", "T-01", "T-07", "T-08"]
+  }
+]

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title description">
+  <title id="title">GEL-01 shared lane map</title>
+  <desc id="description">Fictional index only. Lanes L1 and L2 correspond to Coral candidates A-01 and A-02. Lanes L3 and L4 correspond to Indigo candidates B-01 and B-02.</desc>
+  <rect width="960" height="480" fill="#faf9f6"/>
+  <g font-family="Inter, Helvetica, Arial, sans-serif" fill="#1e3536">
+    <text x="48" y="67" font-size="33" font-weight="700">Shared lane map</text>
+    <text x="912" y="64" text-anchor="end" font-size="20" font-weight="600" letter-spacing="2">GEL-01</text>
+    <path d="M48 96H912M48 386H912" fill="none" stroke="#ccd5d2" stroke-width="2"/>
+    <g font-size="22" font-weight="600">
+      <circle cx="56" cy="143" r="8" fill="#c25b42"/>
+      <text x="76" y="151" fill="#923d27">Coral · CT-A</text>
+      <circle cx="504" cy="143" r="8" fill="#625ba9"/>
+      <text x="524" y="151" fill="#454085">Indigo · CT-B</text>
+    </g>
+    <g fill="#f8e4da" stroke="#e6c2b2">
+      <rect x="48" y="180" width="200" height="170" rx="15"/>
+      <rect x="264" y="180" width="200" height="170" rx="15"/>
+    </g>
+    <g fill="#eae9fa" stroke="#cac8ed">
+      <rect x="496" y="180" width="200" height="170" rx="15"/>
+      <rect x="712" y="180" width="200" height="170" rx="15"/>
+    </g>
+    <g text-anchor="middle" font-weight="600">
+      <g font-size="23" letter-spacing="1">
+        <text x="148" y="238" fill="#923d27">L1</text>
+        <text x="364" y="238" fill="#923d27">L2</text>
+        <text x="596" y="238" fill="#454085">L3</text>
+        <text x="812" y="238" fill="#454085">L4</text>
+      </g>
+      <g font-size="39">
+        <text x="148" y="303">A-01</text>
+        <text x="364" y="303">A-02</text>
+        <text x="596" y="303">B-01</text>
+        <text x="812" y="303">B-02</text>
+      </g>
+    </g>
+    <text x="48" y="439" font-size="19" fill="#506866">Fictional assignment diagram · no experimental data</text>
+  </g>
+</svg>

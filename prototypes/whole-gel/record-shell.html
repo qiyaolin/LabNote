@@ -1,0 +1,665 @@
+<div id="note-session" lang="zh-CN" aria-label="LabNote 当前工作">
+  <header class="ws-top">
+    <div class="ws-logo">
+      <svg aria-hidden="true" viewBox="0 0 32 32"><rect x="0" y="0" width="32" height="32" rx="9" fill="var(--seal)"/><path fill="var(--logo1)" d="m5.5 10 10.5-5 10.5 5L16 15Z"/><path fill="var(--logo2)" d="M5.5 14 16 19l10.5-5v3.5L16 22 5.5 17.5Z"/><path fill="var(--logo1)" d="M5.5 21 16 26l10.5-5v3L16 29 5.5 24Z"/></svg>
+      LabNote
+    </div>
+    <nav aria-label="工作视图">
+      <button data-view="day">今日工作台</button>
+      <button data-view="entry">当前工作</button>
+      <button data-view="gel" aria-current="page">整胶记录</button>
+      <button data-view="brief">收工简报</button>
+    </nav>
+    <span class="ws-demo">交互示例</span>
+  </header>
+  <main></main>
+  <div class="ws-live" role="status" aria-live="polite" aria-atomic="true"></div>
+</div>
+<style>
+#note-session {
+  --surface:light-dark(#ffffff,#1b252d);--bg:light-dark(#f3f6f8,#101a20);
+  --ink:light-dark(#132d42,#ebf4fa);--soft:light-dark(#465e72,#c2d0dc);--sub:light-dark(#596f80,#a8becc);
+  --line:light-dark(#dce5ea,#374852);--field:light-dark(#c9d6de,#536674);--pale:light-dark(#f8fafb,#212f38);
+  --green:light-dark(#006d60,#89e5ce);--tint:light-dark(#e1f4ed,#123f36);--button:light-dark(#006d60,#8ce6d1);
+  --buttonText:light-dark(#ffffff,#093732);--seal:light-dark(#006a60,#116a61);
+  --logo1:light-dark(#f4fffb,#ffffff);--logo2:light-dark(#86ddc8,#a7eedf);
+  --warn:light-dark(#935208,#ffd08e);--honey:light-dark(#fff3de,#473219);--shadow:light-dark(#253c5010,#050a0d38);
+  --coral:light-dark(#c9644d,#e89179);--indigo:light-dark(#6477bd,#9aaaf2);--amber:light-dark(#b68b37,#e8c575);
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --pad:clamp(14px,2.5cqw,26px);--row:10px;--list:27%;
+  container-type:inline-size;isolation:isolate;border:1px solid var(--line);background:var(--bg);border-radius:14px;
+  color:var(--ink);font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  overflow-wrap:anywhere;text-align:left;font-variant-numeric:tabular-nums;
+}
+#note-session * {box-sizing:border-box;min-width:0}
+#note-session :is(h1,h2,h3,p,ul,dl,dd) {margin:0;padding:0}
+#note-session main {padding:20px var(--pad) var(--pad);display:block}
+#note-session button,#note-session input,#note-session textarea {font:inherit;color:inherit;margin:0}
+#note-session button {background:transparent;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.35;padding:0;text-align:inherit;font-weight:550}
+#note-session button:hover {color:var(--green)}
+#note-session button:disabled {opacity:.5;cursor:default}
+#note-session :is(input:not([type=checkbox]),textarea) {width:100%;padding:9px 11px;line-height:1.4;border:1px solid var(--field);background:var(--surface);border-radius:7px;display:block;font-size:13.5px}
+#note-session :is(input,textarea)::placeholder {color:var(--sub);opacity:.93}
+#note-session :is(input,textarea):focus {border-color:var(--green);box-shadow:0 0 0 3px var(--tint)}
+#note-session :is(input,textarea):read-only:not([type=checkbox]) {background:var(--pale);color:var(--soft);border-color:var(--line)}
+#note-session textarea {resize:vertical;min-height:58px}
+#note-session [hidden] {display:none!important}
+#note-session svg {display:block;flex:none;width:16px;height:16px}
+#note-session .ws-top,#note-session nav,#note-session .ws-logo,#note-session .ws-bar,#note-session .ws-q,#note-session .ws-pair,#note-session .ws-foot,#note-session .ws-pack {display:flex;align-items:center;gap:10px}
+#note-session .ws-top {background:var(--surface);padding:0 max(86px,var(--pad)) 0 var(--pad);gap:clamp(20px,4cqw,44px);border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)}
+#note-session .ws-logo {font-size:21px;font-weight:730;letter-spacing:-.85px;gap:8px}
+#note-session .ws-logo svg {height:30px;width:30px}
+#note-session nav {gap:clamp(18px,3.2cqw,36px)}
+#note-session nav button {height:59px;font-size:14px;position:relative;color:var(--soft);font-weight:500}
+#note-session nav button[aria-current] {color:var(--green);font-weight:650}
+#note-session nav button[aria-current]:after {content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:4px 4px 0 0;background:var(--green)}
+#note-session .ws-demo {margin-left:auto;color:var(--sub);font-size:12px}
+#note-session .ws-bar,#note-session .ws-q,#note-session .ws-foot {justify-content:space-between;flex-wrap:wrap}
+#note-session .ws-bar {margin-bottom:16px;gap:12px}
+#note-session .ws-pair {flex-wrap:wrap}
+#note-session h1 {font-size:25px;line-height:1.3;letter-spacing:-.75px;font-weight:700}
+#note-session h2 {font-size:22px;letter-spacing:-.5px;line-height:1.3;font-weight:670}
+#note-session h3 {font-size:14px;line-height:1.5;font-weight:650}
+#note-session .ws-project {font-size:13px;color:var(--soft);border-left:1px solid var(--field);padding-left:12px;margin-left:2px}
+#note-session .ws-mini {font-size:12px;color:var(--sub);font-weight:450}
+#note-session .ws-mono {font:12px/1.45 var(--mono);letter-spacing:.1px}
+#note-session .ws-code {color:var(--green);font:650 12.5px/1.5 var(--mono)}
+#note-session .ws-navback {background:var(--surface);border:1px solid var(--line);border-radius:8px;height:34px;width:34px;color:var(--ink)}
+#note-session .ws-outline,#note-session .ws-primary {font-weight:600;font-size:13px;min-height:38px;border-radius:8px;padding:8px 14px}
+#note-session .ws-outline {background:var(--surface);border:1px solid var(--field)}
+#note-session .ws-outline:hover {color:var(--green);border-color:var(--green)}
+#note-session .ws-primary {background:var(--button);color:var(--buttonText);border:1px solid transparent}
+#note-session .ws-primary:hover {filter:brightness(1.09);color:var(--buttonText)}
+#note-session .ws-link {font-size:12.5px;font-weight:600;color:var(--green);min-height:28px}
+#note-session .ws-link:hover {text-decoration:underline}
+#note-session .ws-frame {display:grid;grid-template-columns:minmax(221px,var(--list)) minmax(0,1fr);border:1px solid var(--line);box-shadow:0 2px 5px var(--shadow);border-radius:12px;background:var(--surface)}
+#note-session .ws-left {display:flex;flex-direction:column;gap:10px;padding:20px 10px 17px;background:var(--pale);border-right:1px solid var(--line);border-radius:12px 0 0 12px}
+#note-session .ws-inset {padding:0 10px}
+#note-session .ws-meter {height:5px;background:var(--line);border-radius:8px;margin:11px 0 6px}
+#note-session .ws-meter i {height:100%;background:var(--green);display:block;border-radius:8px}
+#note-session .ws-day {font-size:12px;color:var(--sub);display:flex;align-items:center;gap:10px;padding:3px 10px}
+#note-session .ws-day:after {content:"";height:1px;background:var(--line);flex:1}
+#note-session .ws-task {display:grid;grid-template-columns:34px minmax(0,1fr);gap:3px;padding:0 10px 0 4px;border-radius:8px;position:relative;align-items:start}
+#note-session .ws-task.active {background:var(--tint);color:var(--green);box-shadow:inset 3px 0 var(--green)}
+#note-session .ws-check {display:grid;place-items:center;height:44px}
+#note-session input[type=checkbox] {width:17px;height:17px;accent-color:var(--green);flex:none;appearance:auto}
+#note-session .ws-task button {display:block;width:100%;text-align:left;padding:12px 0}
+#note-session .ws-task b {font-size:13.5px;font-weight:620;line-height:1.4;display:block}
+#note-session .ws-task small {margin-top:5px;font-size:11.5px;color:var(--sub);font-weight:450;display:block;line-height:1.55}
+#note-session .ws-task.complete:not(.active) b {color:var(--sub)}
+#note-session .ws-left-end {margin:auto 10px 0;border-top:1px solid var(--line);padding-top:16px}
+#note-session .ws-left-end p {font-size:13px;color:var(--soft);margin:6px 0 2px;line-height:1.6}
+#note-session .ws-sheet {padding:21px var(--pad) 18px}
+#note-session .ws-sheet h2 {margin:3px 0 0}
+#note-session .ws-intro {margin-top:5px;color:var(--soft);font-size:13px}
+#note-session .ws-scope {font-size:12px;color:var(--sub);gap:9px}
+#note-session .ws-note {color:var(--sub);display:flex;font-size:12px;align-items:center;gap:5px}
+#note-session .ws-block {margin-top:19px}
+#note-session .ws-label {font-weight:630;font-size:13.5px}
+#note-session .ws-pack {gap:8px;margin-top:7px}
+#note-session .ws-pack input {flex:1}
+#note-session .ws-pack button {flex:none}
+#note-session .ws-grid {margin-top:5px}
+#note-session .ws-row {display:grid;grid-template-columns:minmax(95px,1.05fr) minmax(62px,.72fr) minmax(70px,.9fr) minmax(145px,2.55fr);gap:11px;align-items:center;padding:var(--row) 10px;border-bottom:1px solid var(--line)}
+#note-session .ws-grid.files .ws-row {grid-template-columns:minmax(90px,1fr) minmax(112px,1.6fr) minmax(130px,1.8fr)}
+#note-session .ws-row.ws-head {font-size:12px;padding-block:8px;background:var(--pale);color:var(--soft);border-top:1px solid var(--line);font-weight:550}
+#note-session .ws-row input {padding:7px 9px!important}
+#note-session .ws-row .ws-monoin {font-family:var(--mono)!important;font-size:13px!important}
+#note-session .ws-sample {display:grid;grid-template-columns:3px minmax(0,1fr);column-gap:8px;align-items:center}
+#note-session .ws-sample:before {content:"";border-radius:3px;grid-row:span 2;background:var(--mark);height:30px}
+#note-session .ws-sample strong {font:640 13px/1.45 var(--mono)}
+#note-session .ws-sample small {color:var(--sub);font-size:11.5px}
+#note-session .ws-planval {color:var(--soft);font:13px/1.5 var(--mono)}
+#note-session .ws-cell {display:block}
+#note-session .ws-adjusted {color:var(--warn);font-size:11px;display:block;margin-top:3px}
+#note-session .ws-changed {background:var(--honey)!important;border-color:var(--warn)!important}
+#note-session .ws-mobile {display:none}
+#note-session .ws-foot {margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#note-session .ws-mode {background:var(--line);display:flex;gap:3px;padding:3px;border-radius:9px}
+#note-session .ws-mode button {padding:7px 15px;border-radius:7px;font-size:13px;color:var(--soft)}
+#note-session .ws-mode button[aria-pressed=true] {color:var(--green);background:var(--surface);box-shadow:0 1px 4px var(--shadow);font-weight:650}
+#note-session .ws-banner {font-size:12.5px;background:var(--tint);color:var(--green);padding:10px 13px;border-radius:7px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#note-session .ws-alert {color:var(--warn);background:var(--honey);font-size:12.5px;margin-top:10px;padding:9px 11px;border-radius:7px}
+#note-session .ws-solo {background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 5px var(--shadow);border-radius:12px;padding:var(--pad)}
+#note-session .ws-wide {display:block;text-align:left;width:100%;margin:15px 0 0;padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--pale)}
+#note-session .ws-wide:hover {background:var(--tint);border-color:var(--green)}
+#note-session .ws-wide small {color:var(--sub);font-size:12px;font-weight:450}
+#note-session .ws-wide b {font-size:15px;display:block;margin:5px 0 1px}
+#note-session .ws-wide .ws-q {gap:12px}
+#note-session .ws-report {color:var(--soft);font-size:13px}
+#note-session .ws-report h3 {font-size:15px;color:var(--ink);margin:16px 0 7px}
+#note-session .ws-report ul {padding-left:19px;list-style:disc}
+#note-session .ws-report li {margin:5px 0;white-space:pre-wrap}
+#note-session .ws-report li::marker {color:var(--green)}
+#note-session .ws-report label {color:var(--ink)}
+#note-session .ws-live {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#note-session .ws-select-target {display:flex;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+#note-session .ws-select-target small {margin-left:auto;color:var(--sub);font-size:12px}
+#note-session .ws-briefrow {padding:8px 0;border-bottom:1px solid var(--line)}
+#note-session .ws-briefrow span {font-weight:550}
+@container(max-width:780px) {
+ #note-session .ws-top {gap:20px;padding-right:14px}
+ #note-session .ws-left {padding:16px 7px}
+ #note-session .ws-frame {grid-template-columns:205px minmax(0,1fr)}
+ #note-session .ws-row {gap:7px;padding-inline:5px}
+ #note-session .ws-sheet {padding:17px 14px}
+ #note-session .ws-scope {gap:6px}
+ #note-session .ws-task b {font-size:13px}
+}
+@container(max-width:700px) {
+ #note-session .ws-top {flex-wrap:wrap;gap:0 12px;padding-top:11px;padding-right:var(--pad)}
+ #note-session nav {order:3;width:100%;gap:24px}
+ #note-session nav button {height:43px;font-size:13px}
+ #note-session .ws-demo {margin-right:55px}
+ #note-session .ws-frame {display:block}
+ #note-session .ws-left {border:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;padding:10px;gap:7px}
+ #note-session .ws-left-end,#note-session .ws-day {display:none}
+ #note-session .ws-task {grid-template-columns:42px minmax(0,1fr)}
+ #note-session .ws-task .ws-check {height:100%;min-height:44px}
+ #note-session .ws-task button {display:flex;justify-content:space-between;min-height:44px;padding:7px 0;flex-wrap:wrap}
+ #note-session .ws-task small {margin:0}
+ #note-session .ws-mobile {display:block}
+ #note-session .ws-inset {padding:0 4px}
+ #note-session .ws-inset .ws-link {display:flex;align-items:center}
+ #note-session .ws-meter {margin:5px 0 0}
+ #note-session .ws-left.compact .ws-task:not(.active) {display:none}
+ #note-session .ws-project {display:none}
+ #note-session .ws-mode button {padding:7px 11px}
+ #note-session h1 {font-size:21px}
+ #note-session h2 {font-size:19px}
+ #note-session main {padding-top:14px}
+ #note-session .ws-bar {margin-bottom:12px}
+ #note-session .ws-block {margin-top:16px}
+ #note-session .ws-pack button {padding:8px 10px}
+ #note-session .ws-scope {font-size:11.5px}
+}
+@container(max-width:505px) {
+ #note-session .ws-grid .ws-row,#note-session .ws-grid.files .ws-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,39%);gap:7px 10px;padding:12px 0}
+ #note-session .ws-grid .ws-head {display:none}
+ #note-session .ws-grid {border-top:1px solid var(--line)}
+ #note-session .ws-planval {grid-area:2/1;font-size:12px}
+ #note-session .ws-planval .ws-mobile {display:inline}
+ #note-session .ws-row .ws-actual {grid-column:2;grid-row:1 / 3}
+ #note-session .ws-row .ws-obs {grid-column:1 / -1}
+ #note-session .ws-row .ws-cell>.ws-mobile {font-size:11.5px;color:var(--sub);margin-bottom:4px}
+ #note-session .ws-obs>.ws-mobile {display:none!important}
+ #note-session .files .ws-row .ws-actual {grid-column:1 / -1;grid-row:2}
+ #note-session .ws-foot .ws-primary {flex:1 1 auto}
+ #note-session .ws-foot {gap:10px}
+ #note-session .ws-navback {width:30px;height:30px}
+ #note-session .ws-task button {display:block}
+ #note-session .ws-bar {gap:6px}
+ #note-session .ws-mode button {padding-inline:9px}
+ #note-session .ws-pack button svg {display:none}
+ #note-session .ws-report h2 {font-size:18px}
+}
+@media(pointer:coarse) {
+ #note-session button,#note-session .ws-mode button,#note-session .ws-navback,#note-session .ws-check {min-height:44px}
+ #note-session .ws-navback {min-width:44px}
+ #note-session :is(input:not([type=checkbox]),textarea),#note-session .ws-row .ws-monoin {font-size:16px!important;min-height:44px}
+ #note-session .ws-task {grid-template-columns:44px minmax(0,1fr)}
+}
+
+#note-session main.ws-studio {padding:0;width:100%}
+#note-session #gel-space {width:100%;min-width:0}
+#note-session .ws-sources {padding:13px 6px 4px;border-top:1px solid var(--line)}
+#note-session .ws-sources h3 {font-size:13px;margin:0 4px 9px}
+#note-session .ws-source-list {display:grid;gap:6px}
+#note-session .ws-source-list button {display:flex;justify-content:space-between;text-align:left;width:100%;border-radius:7px;background:var(--surface);border:1px solid var(--line);padding:9px 10px;font-weight:600}
+#note-session .ws-source-list button[aria-pressed=true]{background:var(--tint);color:var(--green);border-color:var(--green)}
+#note-session .ws-source-list span {display:inline-flex;align-items:center;gap:6px}
+#note-session .ws-source-list .ws-mini {font-family:var(--mono);white-space:nowrap}
+#note-session .ws-source-list svg {color:var(--sub);width:14px;height:14px}
+#note-session .ws-paper {display:flex;flex-direction:column}
+#note-session .ws-paper .ws-block {display:block}
+#note-session .ws-paper .ws-pack {margin-top:6px}
+#note-session .ws-paper .ws-foot {margin-top:22px}
+#note-session .ws-paper .ws-foot .ws-link {min-height:38px}
+#note-session .ws-paper .ws-meta-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,22%);gap:14px}
+#note-session .ws-gel-link {margin-top:9px}
+#note-session .ws-gel-link .ws-link {font-size:13px}
+@container(max-width:700px){
+ #note-session nav {justify-content:space-between;gap:5px}
+ #note-session nav button {white-space:nowrap;font-size:clamp(12px,3.8cqw,13px);min-height:44px}
+ #note-session .ws-sources {padding:8px 4px 1px}
+ #note-session .ws-sources h3 {margin:0 0 6px;font-size:12px;color:var(--soft)}
+ #note-session .ws-source-list {grid-template-columns:1fr 1fr;gap:8px}
+ #note-session .ws-source-list button {padding:7px 9px;font-size:13px;min-height:40px}
+ #note-session .ws-source-list .ws-mini {font-size:11px}
+}
+@container(max-width:505px){
+ #note-session .ws-paper .ws-meta-row {grid-template-columns:1fr;gap:0}
+ #note-session .ws-paper .ws-foot {align-items:flex-start;flex-direction:column}
+}
+@media(pointer:coarse){
+ #note-session .ws-source-list button,#note-session .ws-paper .ws-foot button {min-height:44px}
+}
+#note-session .ws-receipt {font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+#note-session .ws-receipt summary {cursor:pointer;color:var(--green)}
+#note-session .ws-receipt p {margin-top:8px;color:var(--soft)}
+/*GEL_CSS*/
+</style>
+<script>
+(()=>{
+  const root=document.getElementById('note-session');
+  const main=root.querySelector('main'), live=root.querySelector('.ws-live');
+  const q=s=>main.querySelector(s);
+  const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const paths={
+    back:'M20 12H4m7-7-7 7 7 7', next:'M4 12h16m-7-7 7 7-7 7', down:'m6 9 6 6 6-6', up:'m6 15 6-6 6 6',
+    folder:'M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v2M2 10h20l-3 10H4z',
+    check:'m4 12 5 5L20 6',undo:'M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-4',
+    file:'M6 3h8l5 5v13H6zM14 3v6h5M9 13h7M9 17h5',
+    list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+    pen:'m15 5 4 4M4 20l4-1L21 6l-4-4L4 15Z'
+  };
+  const icon=k=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+  const action=(id,label,style='ws-link',symbol='')=>'<button class="'+style+'" data-action="'+id+'">'+(symbol?icon(symbol):'')+label+'</button>';
+  const targets=[{name:'Coral',attempt:'T03',design:'v2'},{name:'Indigo',attempt:'T01',design:'v1'},{name:'Amber',attempt:'T02',design:'v1'}];
+  const people=[{key:'A-02',owner:0},{key:'B-01',owner:1},{key:'B-02',owner:1},{key:'C-01',owner:2},{key:'A-01',owner:0}];
+  const jobs=[
+    {code:'CL-014',title:'Register sample labels',scope:[0,1,2],rows:[4,0,1,2,3],refs:['A1','1','1','blue','2'],file:'共用登记表',section:'样本标签',expected:'登记标签',actual:'实际标签',obs:'标签备注',placeholder:'Add a label note',source:'Sample_register.csv',intent:'Keep the original labels alongside the sample IDs.'},
+    {code:'CL-015',title:'Record gel observations',scope:[0,1],rows:[4,0,1,2],refs:['L2','L3','L4','L5'],file:'原图文件',section:'逐样本记录',expected:'登记位置',actual:'图中位置',obs:'实际观察',placeholder:'Add an observation',source:'Gel_01_demo.png',intent:'Record the original image and the observations for each sample.'},
+    {code:'CL-016',title:'Link individual reports',scope:[1],rows:[1,2],refs:[],file:'共用目录',section:'逐样本报告',expected:'',actual:'报告文件',obs:'文件备注',placeholder:'Add a file note',source:'Junction Atlas / Reports',intent:'Keep each report with its sample and its original filename.'}
+  ];
+
+  const sourceKinds=['PCR','Gibson'];
+  const blankRef=()=>({reference:'',version:'',notes:''});
+  const sourceLimits={reference:180,version:48,notes:360};
+  const initial=()=>({
+    version:4,view:'gel',mode:'actual',current:1,sourceKind:'',archives:{PCR:blankRef(),Gibson:blankRef()},expanded:false,follow:'',edits:[null,null,null],
+    entries:jobs.map((j,i)=>({done:i===0,scope:j.scope.slice(),intent:j.intent,file:i===0?j.source:'',
+      note:i===0?'Original labels retained.':'',rows:j.rows.map((n,r)=>({
+        actual:i===0?j.refs[r]:i===1&&r!==3?j.refs[r]:'',
+        obs:i===1?['Image clear.','Image clear.','Faint signal.',''][r]:''
+      }))}))
+  });
+  const clean=(v,fallback,n)=>typeof v==='string'?v.slice(0,n):fallback;
+  const validScope=(arr,j)=>Array.isArray(arr)&&arr.length&&arr.every(n=>j.scope.includes(n))?j.scope.filter(n=>arr.includes(n)):j.scope.slice();
+  function from(raw){
+    const a=raw?.privateContent||raw, b=initial();
+    if(![4,5].includes(a?.version))return b;
+    if(a.version===4&&!Array.isArray(a.entries))return b;
+    if(['entry','day','brief','gel'].includes(a.view))b.view=a.view;
+    if(b.view==='entry'&&sourceKinds.includes(a.sourceKind))b.sourceKind=a.sourceKind;
+    for(const kind of sourceKinds){
+      for(const [key,n] of Object.entries(sourceLimits)){
+        b.archives[kind][key]=clean(a.archives?.[kind]?.[key],'',n);
+      }
+    }
+    b.current=[0,1,2].includes(a.current)?a.current:1;
+    b.mode=!b.sourceKind&&a.mode==='plan'?'plan':'actual';
+    b.expanded=a.expanded===true;
+    if(a.version===5)return b;
+    b.follow=clean(a.follow,'',300);
+    b.entries.forEach((record,i)=>{
+      const v=a.entries[i];
+      if(!v)return;
+      record.done=v.done===true;
+      record.scope=validScope(v.scope,jobs[i]);
+      record.file=clean(v.file,record.file,142);
+      record.note=clean(v.note,record.note,240);
+      record.intent=clean(v.intent,record.intent,160);
+      const edit=a.edits?.[i];
+      if(edit&&Array.isArray(edit.scope)){
+        b.edits[i]={intent:clean(edit.intent,record.intent,160),scope:jobs[i].scope.filter(n=>edit.scope.includes(n))};
+      }
+      record.rows.forEach((row,r)=>{
+        row.actual=clean(v.rows?.[r]?.actual,row.actual,i===2?100:20);
+        row.obs=clean(v.rows?.[r]?.obs,row.obs,100);
+      });
+    });
+    return b;
+  }
+  let state=from(window.openai?.widgetState), plan=null, lastSent='', notice='', deferred=0, memoryOnly=false;
+  const cur=()=>state.entries[state.current], job=()=>jobs[state.current];
+  const count=()=>state.entries.filter(r=>r.done).length;
+  const openIndex=()=>state.entries.findIndex(r=>!r.done);
+  const scopeText=record=>record.scope.map(i=>targets[i].name).join(' · ');
+  const visibleRows=i=>jobs[i].rows.map((n,r)=>({person:people[n],row:state.entries[i].rows[r],r})).filter(x=>state.entries[i].scope.includes(x.person.owner));
+  const present=v=>Boolean(v.trim());
+  const recorded=(i,row)=>present(row.actual)&&(i!==1||present(row.obs));
+  const missingRows=i=>visibleRows(i).filter(x=>!recorded(i,x.row));
+  const chinesetext=s=>/[\u3400-\u9fff]/u.test(s);
+  const draftText=s=>!s.trim()?'':chinesetext(s)?'[English version pending]':s.trim();
+  const status=text=>{live.textContent=text};
+  function save(){
+    clearTimeout(deferred);
+    if(!window.openai?.setWidgetState)return;
+    const {view,mode,current,sourceKind,expanded}=state;
+    const copy={version:5,view,mode,current,sourceKind,expanded,editor:gelStudio.memo()};
+    const snapshot={modelContent:{view:state.view,mode:state.mode,item:state.view==='gel'?'gel':state.sourceKind||job().code,completed:count()},privateContent:copy};
+    if(new TextEncoder().encode(JSON.stringify(snapshot)).length>16384){
+      memoryOnly=true;status('内容较长，当前修改仅留在本次示例。');return;
+    }
+    lastSent=JSON.stringify(copy);
+    window.openai.setWidgetState(snapshot).catch(()=>{memoryOnly=true});
+  }
+  function restore(raw){
+    const saved=raw?.privateContent||raw;
+    if(![4,5].includes(saved?.version)||JSON.stringify(saved)===lastSent)return;
+    clearTimeout(deferred);
+    const ui=from(raw);
+    if(saved.version===5){
+      Object.assign(state,{view:ui.view,mode:ui.mode,current:ui.current,expanded:ui.expanded,sourceKind:ui.sourceKind});
+    }else state=ui;
+    gelStudio.applyMemo(saved.editor);plan=null;notice='';render();
+  }
+  window.addEventListener('openai:set_globals',event=>{
+    const globals=event.detail?.globals;
+    if(globals&&Object.hasOwn(globals,'widgetState'))restore(globals.widgetState);
+  });
+  const progress=()=>'<div class="ws-meter" role="progressbar" aria-label="今日完成" aria-valuemin="0" aria-valuemax="3" aria-valuenow="'+count()+'"><i style="width:'+count()*100/3+'%"></i></div>';
+  const doneCount=()=>'<span class="ws-code">'+count()+' / 3 项</span>';
+
+  function showSource(kind){
+    if(!sourceKinds.includes(kind))return false;
+    state.view='entry';state.sourceKind=kind;state.expanded=false;
+    state.mode='actual';plan=null;notice='';
+    change(kind+' · 关联实验档案');
+    return true;
+  }
+  function openObservations(){
+    go(1);notice='';change('CL-015');
+  }
+  function currentGelRef(filename){
+    if(typeof filename!=='string'||!filename.trim()||filename.length>142){
+      status('未关联，请核对文件名或填写较短的引用。');return false;
+    }
+    state.entries[1].file=filename;
+    if(state.view==='entry'&&state.current===1&&!state.sourceKind&&q('#ws-ref'))q('#ws-ref').value=filename;
+    save();status('已将文件名关联至 CL-015。');return true;
+  }
+  function refCount(kind){
+    return Object.values(state.archives[kind]).filter(present).length+' / 3';
+  }
+  function sourceList(){
+    return '<section class="ws-sources" aria-label="关联实验档案"><h3>关联实验档案</h3><div class="ws-source-list">'+
+      sourceKinds.map(k=>'<button type="button" data-source="'+k+'" aria-pressed="'+(state.sourceKind===k)+'"><span lang="en">'+icon('file')+k+'</span>'+
+        '<span class="ws-mini" data-ref-count="'+k+'" aria-label="已填档案字段">'+refCount(k)+'</span></button>').join('')+
+      '</div></section>';
+  }
+  function sourceSheet(){
+    const k=state.sourceKind,r=state.archives[k];
+    const field=(key,label,placeholder,multi=false)=>{
+      const attrs=' data-meta="'+key+'" lang="en" maxlength="'+sourceLimits[key]+'" autocomplete="off" placeholder="'+placeholder+'"';
+      const edit=multi?'<textarea rows="4"'+attrs+'>'+e(r[key])+'</textarea>':'<input type="text"'+attrs+' value="'+e(r[key])+'">';
+      return '<label class="ws-block"><span class="ws-label">'+label+' · EN</span><span class="ws-pack">'+edit+'</span></label>';
+    };
+    return '<section class="ws-sheet ws-paper" aria-label="'+k+' 关联实验档案">'+
+      '<div class="ws-q"><span class="ws-code">Junction Atlas</span><span class="ws-mini">历史档案 · 示例草稿</span></div>'+
+      '<h2 lang="en">'+k+' archive</h2><p class="ws-intro">所填内容仅用于回查原始记录，不计入今日完成数。</p>'+
+      '<div class="ws-meta-row">'+field('reference','原文件名或记录引用','Original filename or record ID')+field('version','档案版本','Version')+'</div>'+
+      field('notes','档案备注','Add an archive note',true)+
+      '<p class="ws-alert" role="status" id="ws-draft-note" hidden>中文内容暂留为草稿，英文记录待核对。</p>'+
+      '<div class="ws-foot"><span class="ws-mini" id="ws-paper-count"></span>'+
+      action('observations','返回 CL-015','ws-outline','back')+'</div></section>';
+  }
+  function refreshSource(){
+    const kind=state.sourceKind;
+    if(!kind||!q('#ws-paper-count'))return;
+    const n=refCount(kind);
+    q('[data-ref-count="'+kind+'"]').textContent=n;
+    q('#ws-paper-count').textContent='已填 '+n+' 项 · 仅保留在示例中';
+    q('#ws-draft-note').hidden=!Object.values(state.archives[kind]).some(chinesetext);
+  }
+  function heading(){
+    return '<div class="ws-bar"><div class="ws-pair"><button aria-label="返回今日工作台" class="ws-navback" data-view="day">'+icon('back')+'</button><h1>Cloning</h1><span class="ws-project">Junction Atlas</span></div>'+
+      (state.sourceKind?'<span class="ws-mini">关联实验档案</span></div>':'<div class="ws-mode" aria-label="本项视图"><button data-action="plan" aria-pressed="'+(state.mode==='plan')+'">'+(state.edits[state.current]&&!cur().done?'规划 · 草稿':'规划')+'</button><button data-action="actual" aria-pressed="'+(state.mode==='actual')+'">执行</button></div></div>');
+  }
+  function aside(){
+    const list=jobs.map((j,i)=>{
+      const rec=state.entries[i],active=!state.sourceKind&&i===state.current;
+      const meta=scopeText(rec);
+      return '<div class="ws-task'+(active?' active':'')+(rec.done?' complete':'')+'">'+
+        '<label class="ws-check"><input type="checkbox" data-tick="'+i+'" aria-label="'+(rec.done?'撤销完成 ':'完成 ')+j.title+'" '+(rec.done?'checked':'')+(state.sourceKind||state.mode==='plan'?' disabled':'')+'></label>'+
+        '<button data-item="'+i+'" '+(active?'aria-current="step"':'')+'><b lang="en">'+j.title+'</b><small>'+meta+'</small></button></div>';
+    }).join('');
+    return '<aside class="ws-left '+(state.expanded?'':'compact')+'" aria-label="今日工作清单"><div class="ws-inset"><div class="ws-q"><h3>今日清单</h3><div class="ws-pair">'+doneCount()+
+      '<span class="ws-mobile">'+action('expand',state.expanded?'收起':'切换工作','ws-link',state.expanded?'up':'down')+'</span></div></div>'+progress()+'</div>'+
+      '<div class="ws-day">12 月 15 日</div><div>'+list+'</div>'+
+      sourceList()+'<div class="ws-left-end"><span class="ws-mini">上次记录 · 12 月 14 日</span><p lang="en">The shared sample index was saved.</p><span class="ws-mono ws-mini">CL-013</span></div></aside>';
+  }
+  function sample(p){
+    const t=targets[p.owner];
+    return '<div class="ws-sample" style="--mark:var(--'+t.name.toLowerCase()+')"><strong>'+p.key+'</strong><small>'+t.name+' · '+t.attempt+'</small></div>';
+  }
+  function rowfields(j,rec,x){
+    const {person,row,r}=x, known=j.refs.length>0, a=person.key+' ';
+    const attrs=rec.done?' readonly':'';
+    return '<div class="ws-row" data-row="'+r+'">'+sample(person)+
+      (known?'<div class="ws-planval"><span class="ws-mobile">'+j.expected+' · </span>'+j.refs[r]+'</div>':'')+
+      '<label class="ws-cell ws-actual"><span class="ws-mobile">'+j.actual+'</span><input data-key="actual" aria-label="'+a+j.actual+'" lang="en" type="text" value="'+e(row.actual)+'" autocomplete="off" spellcheck="false" maxlength="'+(known?20:100)+'" placeholder="'+(known?'—':'Filename')+'" class="'+(known?'ws-monoin':'')+'"'+attrs+'><span class="ws-adjusted" hidden>与登记不同</span></label>'+
+      '<label class="ws-cell ws-obs"><span class="ws-mobile">'+j.obs+'</span><input data-key="obs" aria-label="'+a+j.obs+'" lang="en" type="text" value="'+e(row.obs)+'" maxlength="'+(j.code==='CL-015'?480:100)+'" placeholder="'+j.placeholder+'"'+attrs+'></label></div>';
+  }
+  function receiptText(data){
+    const ref=data.source;
+    return ['Original file: '+data.file,'Lane: '+data.lane+' / '+data.label,
+      ref?'Reference: '+ref.id+'@'+ref.version+' / '+ref.design+' '+ref.designVersion+' / '+ref.file:'Reference: not recorded',
+      ref?.text?'Recorded expectation: '+ref.text:'',
+      data.observation?'Observation: '+draftText(data.observation):'',
+      data.assessment?'Personal assessment: '+draftText(data.assessment):'',
+      data.report?'Sequence report location: '+data.report:''].filter(Boolean).join(' · ');
+  }
+  function receipts(rows){
+    return rows.map(({person,row})=>!row.receipts?.length?'':'<details class="ws-receipt"><summary>'+e(person.key)+' · 整胶记录快照 ('+row.receipts.length+')</summary>'+
+      row.receipts.slice().reverse().map(r=>'<p lang="en">'+e(receiptText(r))+'</p>').join('')+'</details>').join('');
+  }
+  function execution(){
+    const j=job(),rec=cur(),known=j.refs.length>0, rows=visibleRows(state.current);
+    const active=state.current,disabled=rec.done?' readonly':'';
+    const grid='<div class="ws-grid'+(known?'':' files')+'"><div class="ws-row ws-head"><span>样本</span>'+(known?'<span>'+j.expected+'</span>':'')+'<span>'+j.actual+'</span><span>'+j.obs+' · EN</span></div>'+rows.map(x=>rowfields(j,rec,x)).join('')+'</div>';
+    const filePick=rec.done||active===2?'':'<input hidden type="file" data-file-picker aria-label="仅选取文件名">'+action('file','选取文件名','ws-outline','folder');
+    const text=rec.done?'已完成':'填写中';
+    const next=state.entries.findIndex((r,i)=>i>active&&!r.done);
+    const actionLabel=next>=0?'完成并继续':'完成本项';
+    const footer=rec.done? action('undo','撤销完成','ws-outline','undo')+action(openIndex()===-1?'report':'resume',openIndex()===-1?'查看收工简报':'继续未完成项','ws-primary','next'):
+      '<span class="ws-note" id="ws-state">仅保留在示例中</span>'+action('finish',actionLabel,'ws-primary','check');
+    return '<section class="ws-sheet" aria-label="本项实际记录"><div class="ws-q"><div class="ws-pair ws-scope"><span class="ws-code">'+j.code+'</span><span>12 月 15 日</span><span>'+scopeText(rec)+'</span></div><span class="ws-mini">'+text+'</span></div>'+
+      '<h2 lang="en">'+j.title+'</h2><p class="ws-intro" lang="en">'+e(draftText(rec.intent))+'</p>'+
+      '<div class="ws-block"><label class="ws-label" for="ws-ref">'+j.file+'</label><div class="ws-pack"><input type="text" id="ws-ref" data-key="file" spellcheck="false" maxlength="142" placeholder="'+(active===1?'Original filename or reference':e(j.source))+'" value="'+e(rec.file)+'"'+disabled+'>'+filePick+'</div>'+
+      (active===1?'<div class="ws-gel-link"><button data-view="gel" class="ws-link">'+icon('pen')+'打开整胶记录</button></div>':'')+'</div>'+
+      '<div class="ws-block"><div class="ws-q"><h3>'+j.section+'</h3><div class="ws-pair"><span id="ws-count" class="ws-mini"></span>'+
+      (known&&!rec.done?action('copy',active===1?'沿用登记位置':'沿用登记标签'):'')+'</div></div>'+grid+(active===1?receipts(rows):'')+'</div>'+
+      '<div class="ws-block"><div class="ws-q"><label class="ws-label" for="ws-note">本项备注 · EN</label><span class="ws-mini">共用记录 · '+rec.scope.length+' 份档案</span></div><div class="ws-pack"><textarea id="ws-note" data-key="note" lang="en" rows="2" maxlength="240" placeholder="Add a note or describe a change…"'+disabled+'>'+e(rec.note)+'</textarea></div></div>'+
+      '<div class="ws-alert" id="ws-english" hidden>中文内容会保留在示例草稿中。英文简报会标记待整理的部分。</div>'+feedback()+
+      '<div class="ws-foot">'+footer+'</div></section>';
+  }
+  function feedback(){
+    return notice?'<div class="ws-banner" role="status"><span>'+e(notice.message)+'</span>'+(notice.undo!=null?action('reverse','撤销'):'')+'</div>':'';
+  }
+  function refreshFields(){
+    if(!q('#ws-count'))return;
+    const j=job(), a=cur(), known=j.refs.length>0,rows=visibleRows(state.current);
+    const n=rows.length-missingRows(state.current).length;
+    q('#ws-count').textContent=n+' / '+rows.length+' 已填';
+    const copy=q('[data-action=copy]');
+    if(copy)copy.hidden=rows.every(({row})=>present(row.actual));
+    for(const {row,r} of rows){
+      const parent=q('[data-row="'+r+'"]');
+      const changed=known&&present(row.actual)&&j.refs[r]!==row.actual.trim();
+      parent.querySelector('.ws-adjusted').hidden=!changed;
+      parent.querySelector('[data-key=actual]').classList.toggle('ws-changed',changed);
+    }
+    q('#ws-english').hidden=!chinesetext(a.note)&&!rows.some(({row})=>chinesetext(row.obs));
+  }
+  function planning(){
+    const a=cur(),j=job();
+    if(!plan)plan=(!a.done&&state.edits[state.current])||{intent:a.intent,scope:a.scope.slice()};
+    const opts=j.scope.map(i=>'<label class="ws-select-target"><input type="checkbox" data-owner="'+i+'" '+(plan.scope.includes(i)?'checked':'')+(a.done?' disabled':'')+'><b>'+targets[i].name+'</b><small>'+targets[i].attempt+' · '+targets[i].design+'</small></label>').join('');
+    return '<section class="ws-sheet" aria-label="本项计划"><div class="ws-pair ws-scope"><span class="ws-code">'+j.code+'</span>12 月 15 日</div><h2 lang="en">'+j.title+'</h2>'+
+      '<div class="ws-block"><label for="ws-intent" class="ws-label">记录要求 · EN</label><div class="ws-pack"><textarea id="ws-intent" rows="2" maxlength="160" lang="en" '+(a.done?'readonly':'')+'>'+e(plan.intent)+'</textarea></div></div>'+
+      '<div class="ws-block"><h3>参与档案</h3>'+opts+'</div><div class="ws-block"><h3>本项字段</h3><p class="ws-intro">'+[j.file,j.expected,j.actual,j.obs,'本项备注'].filter(Boolean).join('　·　')+'</p></div>'+
+      '<div class="ws-alert" role="alert" id="ws-problem" hidden></div>'+(a.done?'<div class="ws-banner">这项记录已完成。在执行页撤销完成后可以修改。</div>':'')+
+      '<div class="ws-foot">'+action(a.done?'actual':'cancel',a.done?'返回执行':'取消修改')+(a.done?'':action('apply','应用并执行','ws-primary','check'))+'</div></section>';
+  }
+  function workbench(){
+    const focus=openIndex();
+    const list=jobs.map((j,i)=>{
+      const a=state.entries[i];
+      return '<button class="ws-wide" data-item="'+i+'"><span class="ws-q"><span><small class="ws-mono">'+j.code+'</small><b lang="en">'+j.title+'</b><small>'+scopeText(a)+'</small></span><span class="ws-pair">'+(a.done?'<span class="ws-code">已完成</span>':i===focus?'<span class="ws-code">继续填写</span>':'<span class="ws-mini">未完成</span>')+icon('next')+'</span></span></button>';
+    }).join('');
+    return '<div class="ws-bar"><h1>今日工作台</h1><span class="ws-mini">12 月 15 日 · 星期二</span></div><section class="ws-solo"><div class="ws-q"><div class="ws-pair"><h2>Cloning</h2><span class="ws-project">Junction Atlas</span></div>'+doneCount()+'</div>'+progress()+list+'<div class="ws-foot"><span class="ws-mini">仅统计本示例中的工作</span>'+action('report','收工简报','ws-outline','file')+'</div></section>';
+  }
+  function brief(){
+    const complete=[],pending=[],results=[],files=[],notes=[],gaps=[];
+    const line=v=>'<li>'+e(v)+'</li>';
+    const items=arr=>arr.length?'<ul>'+arr.map(line).join('')+'</ul>':'<p>None recorded.</p>';
+    for(const [i,j] of jobs.entries()){
+      const a=state.entries[i];
+      (a.done?complete:pending).push(j.code+' · '+j.title+' — '+scopeText(a));
+      for(const {person,row} of missingRows(i)){
+        const fields=[];
+        if(!present(row.actual))fields.push(['label','image position','report filename'][i]);
+        if(i===1&&!present(row.obs))fields.push('observation');
+        gaps.push(j.code+' · '+person.key+' — '+fields.join(' and ')+' not recorded.');
+      }
+      if(present(a.file))files.push(j.code+' · '+a.file);
+      if(present(a.note))notes.push(j.code+' · '+draftText(a.note));
+      for(const {person,row,r} of visibleRows(i)){
+        if(i===1&&row.receipts?.length)notes.push('Saved gel snapshot · '+person.key+' · '+receiptText(row.receipts.at(-1)));
+        if(!present(row.actual)&&!present(row.obs))continue;
+        const t=targets[person.owner],ref=j.refs[r];
+        const prefix=j.code+' · '+t.name+' / '+t.attempt+' / '+person.key;
+        const change=ref&&present(row.actual)&&row.actual.trim()!==ref?' (registered '+ref+')':'';
+        const value=present(row.actual)?['Label ','Image position ',''][i]+row.actual.trim()+change:'';
+        const caption=[prefix,value,draftText(row.obs)].filter(Boolean).join(' · ');
+        (i===2?files:results).push(caption);
+      }
+    }
+    return '<div class="ws-bar"><div class="ws-pair"><button class="ws-navback" data-view="entry" aria-label="返回当前工作">'+icon('back')+'</button><h1>收工简报</h1></div><span class="ws-mini">英文草稿 · 未归档</span></div>'+
+      '<section class="ws-solo ws-report"><div class="ws-q"><h2 lang="en">Cloning · Dec 15, 2026</h2>'+doneCount()+'</div>'+progress()+
+      '<div lang="en"><h3>Work completed</h3>'+items(complete)+'<h3>Still open</h3>'+items(pending)+(gaps.length?'<h3>Missing entries</h3>'+items(gaps):'')+'<h3>Sample records</h3>'+items(results)+'<h3>Files &amp; folders</h3>'+items(files)+'<h3>Notes</h3>'+items(notes)+'</div>'+
+      '<div class="ws-block"><label for="ws-follow" class="ws-label" lang="en">Follow-up &amp; analysis plan</label><div class="ws-pack"><textarea id="ws-follow" rows="2" lang="en" maxlength="300" placeholder="Add outstanding reviews and next steps…">'+e(state.follow)+'</textarea></div><div id="ws-follow-warn" class="ws-alert" '+(chinesetext(state.follow)?'':'hidden')+'>中文速记待整理成英文。</div></div>'+
+      '<div class="ws-foot">'+action('board','返回工作台','ws-link','back')+action(openIndex()<0?'actual':'resume',openIndex()<0?'回看当前工作':'继续未完成项','ws-primary','next')+'</div></section>';
+  }
+  function render(){
+    root.querySelectorAll('nav button').forEach(el=>{
+      if(el.dataset.view===state.view)el.setAttribute('aria-current','page');
+      else el.removeAttribute('aria-current');
+    });
+    main.classList.toggle('ws-studio',state.view==='gel');
+    if(state.view==='gel'){
+      main.innerHTML='<div id="gel-space"></div>';
+      gelStudio.mount(document.getElementById('gel-space'));
+      return;
+    }
+    main.innerHTML=state.view==='entry'?heading()+'<div class="ws-frame">'+aside()+(state.sourceKind?sourceSheet():state.mode==='plan'?planning():execution())+'</div>':state.view==='day'?workbench():brief();
+    refreshSource();
+    refreshFields();
+  }
+  function change(message=''){
+    render();save();status(message||job().title+' · '+count()+' / 3');
+  }
+  function go(i){
+    state.current=i;state.sourceKind='';state.view='entry';state.mode='actual';state.expanded=false;plan=null;
+  }
+  function mark(i,value,advance){
+    const rec=state.entries[i];
+    rec.done=value;
+    const next=state.entries.findIndex((entry,k)=>k>i&&!entry.done);
+    if(value&&advance&&next!==-1)go(next);
+    const missing=missingRows(i).length;
+    const msg=jobs[i].code+(value?' 已完成':' 已撤销完成')+' · '+scopeText(rec)+(value&&missing?' · '+missing+' 行待补记':'');
+    notice={message:msg,undo:value?i:null};
+    change(msg+' · 今日 '+count()+' / 3');
+  }
+  function editing(){
+    if(notice){notice='';q('.ws-banner')?.remove()}
+    const hint=q('#ws-state');
+    if(hint)hint.textContent=memoryOnly?'仅当前页面保留':'示例草稿已更新';
+    refreshFields();
+    clearTimeout(deferred);deferred=setTimeout(save,250);
+  }
+  function holdPlan(){
+    state.edits[state.current]=plan;
+    q('[data-action=plan]').textContent='规划 · 草稿';
+    clearTimeout(deferred);deferred=setTimeout(save,250);
+  }
+  root.addEventListener('input',ev=>{
+    const el=ev.target;
+    if(el.closest('#gel-space'))return;
+    if(state.sourceKind&&Object.hasOwn(sourceLimits,el.dataset.meta)){
+      state.archives[state.sourceKind][el.dataset.meta]=el.value;
+      refreshSource();save();return;
+    }
+    if(el.id==='ws-follow'){
+      state.follow=el.value;q('#ws-follow-warn').hidden=!chinesetext(el.value);editing();return;
+    }
+    if(el.id==='ws-intent'&&plan){plan.intent=el.value;holdPlan();return}
+    if(!el.dataset.key||cur().done||state.mode!=='actual')return;
+    const box=el.closest('[data-row]');
+    const dst=box?cur().rows[Number(box.dataset.row)]:cur();
+    dst[el.dataset.key]=el.value;
+    editing();
+  });
+  root.addEventListener('change',ev=>{
+    const el=ev.target;
+    if(el.closest('#gel-space')||state.sourceKind)return;
+    if(el.dataset.tick!==undefined&&state.mode==='actual'){
+      const i=Number(el.dataset.tick);
+      mark(i,el.checked,false);
+      q('[data-tick="'+i+'"]')?.focus({preventScroll:true});
+    }else if(el.dataset.owner!==undefined&&plan){
+      plan.scope=Array.from(main.querySelectorAll('[data-owner]:checked'),x=>Number(x.dataset.owner));
+      holdPlan();
+    }else if(el.hasAttribute('data-file-picker')&&el.files?.length&&!cur().done){
+      const name=el.files[0].name;
+      el.value='';
+      if(name.length>142){notice={message:'文件名过长，请手动填写引用。'};render();return}
+      cur().file=name;q('#ws-ref').value=name;editing();status('已记录文件名，文件留在原处。');
+    }
+  });
+  root.addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b||b.disabled)return;
+    if(b.closest('#gel-space'))return;
+    const {view,item,action:k}=b.dataset;
+    if(b.dataset.source){showSource(b.dataset.source);return}
+    if(k==='observations'){openObservations();return}
+    if(k==='file'){q('[data-file-picker]')?.click();return}
+    if(k==='reverse'&&notice.undo!=null){mark(notice.undo,false,false);return}
+    notice='';
+    if(view){
+      if(view===state.view)return;
+      state.view=view;state.sourceKind='';state.mode='actual';plan=null;
+    }else if(item!==undefined){
+      const selected=Number(item);
+      if(state.mode==='plan'&&state.view==='entry'){state.current=selected;plan=null;state.expanded=false}
+      else go(selected);
+    }else if(k==='expand'){state.expanded=!state.expanded}
+    else if(k==='plan'){state.mode='plan'}
+    else if(k==='actual'){go(state.current)}
+    else if(k==='cancel'){state.edits[state.current]=null;go(state.current)}
+    else if(k==='board'){state.view='day'}
+    else if(k==='report'){state.view='brief'}
+    else if(k==='resume'){go(Math.max(openIndex(),0))}
+    else if(k==='apply'&&plan&&!cur().done){
+      let msg='';
+      if(!plan.scope.length)msg='请为本项保留至少一份档案。';
+      else if(!plan.intent.trim()||chinesetext(plan.intent))msg='请用英文填写本项的记录要求。';
+      if(msg){q('#ws-problem').textContent=msg;q('#ws-problem').hidden=false;return}
+      cur().scope=plan.scope.slice();cur().intent=plan.intent.trim();
+      state.edits[state.current]=null;
+      go(state.current);notice={message:'已应用本项计划 · '+scopeText(cur())};
+    }else if(k==='copy'&&!cur().done){
+      for(const {row,r} of visibleRows(state.current))if(!present(row.actual))row.actual=job().refs[r];
+      notice={message:'已补齐空白项，手动修改的位置和标签保持不变。'};
+    }else if(k==='finish'){mark(state.current,true,true);return}
+    else if(k==='undo'){mark(state.current,false,false);return}
+    else return;
+    change();
+  });
+  /*GEL_JS*/
+  gelStudio.applyMemo(window.openai?.widgetState?.privateContent?.editor || window.openai?.widgetState?.editor);
+  render();
+  if(globalThis.Tweak){
+    const display={spacing:10,width:27};
+    const tweak=new Tweak({container:root,onChange:()=>{
+      root.style.setProperty('--row',display.spacing+'px');
+      root.style.setProperty('--list',display.width+'%');
+    }});
+    tweak.addSlider?.(display,'spacing',{label:'记录行距',min:6,max:16,step:1,unit:'px'});
+    tweak.addSlider?.(display,'width',{label:'清单宽度',min:24,max:34,step:1,unit:'%'});
+  }
+})();
+</script>
