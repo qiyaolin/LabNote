@@ -185,7 +185,7 @@ class _Page:
         self.section("Experimental Design", _text(r.get("groups", "")))
         self.section("Samples & Controls", _text(r.get("controls", "")))
         self.section("Replicates", _text(r.get("replicates", "")))
-        self.section("Protocol Reference", self.protocol_link())
+        self.section("Protocol Reference", self.protocol_link(r.get("protocol_id")))
         related = dict.fromkeys(self.idx.incoming[r["id"]] + r.get("links", []))
         runs = [self.idx.records[i] for i in related if self.idx.records[i]["kind"] == "run"]
         for run in runs:
@@ -214,11 +214,22 @@ class _Page:
             ("Version", _text(self.r.get("version", ""))),
             ("Source", _file(self.r.get("source"))),
             ("SHA-256", _text(self.r.get("sha256", "")))]))
-        self.section("Steps", _table(["Step", "Reference text"],
-            ([str(i), _text(step)] for i, step in enumerate(self.r.get("steps", []), 1))))
+        outline = self.r.get("outline")
+        if outline:
+            rows = []
+            for item in outline:
+                version = ""
+                if item["type"] == "module":
+                    version = self.protocol_link(item.get("protocol_id")) or "No version selected"
+                rows.append([item["type"].capitalize(), _text(item["title"]), _text(item["scope"]),
+                             _text(item["description"]), version])
+            self.section("Document Outline", _table(
+                ["Type", "Title", "Scope", "Description", "Module version"], rows))
+        if self.r.get("steps") or not outline:
+            self.section("Steps", _table(["Step", "Reference text"],
+                ([str(i), _text(step)] for i, step in enumerate(self.r.get("steps", []), 1))))
 
-    def protocol_link(self):
-        pid = self.r.get("protocol_id")
+    def protocol_link(self, pid):
         if not pid:
             return ""
         return f"{self.link(pid, title=True)} · v{self.idx.records[pid]['version']}"
@@ -259,7 +270,7 @@ class _Page:
         fields = [("Assay", _text(assay)), ("Design", self.link(r.get("design_id"))),
                   ("Independent repeat", _text(r.get("repeat", ""))),
                   ("Culture", self.group(r.get("culture_ids", []))),
-                  ("Protocol", self.protocol_link())]
+                  ("Protocol", self.protocol_link(r.get("protocol_id")))]
         for key, name, assays in [
             ("antibodies", "Antibodies", {"WB"}),
             ("settings", "Settings", set(_ASSAYS)),

@@ -4,8 +4,12 @@
 
 ## 读写顺序
 
+- 计算表通过 `tools/Start-Private-Editor.cmd` 打开。读取私人工作簿时，用 `get draft-…` 查看最新含 `document` 的条目和后续追加文字。`document.sheets` 保留表名与单元格原始输入，公式由本机浏览器重算。保存产生草稿修订，示例不写库。
 - `today [--date YYYY-MM-DD]` 查看日程。另用 `list --kind culture`、`list --kind observation`、`list --date YYYY-MM-DD`、`list --search ID` 查索引。用 `get ID` 获取正文、引用及反向引用。用 `history ID` 查更正，`get draft-…` 查草稿和回答。
 - `jot [--date YYYY-MM-DD] [--question 问题]` 从 stdin 读原话。问题可重复，避免在命令参数中写原始敏感内容。用 `jot --draft draft-…` 追加。用 `resolve draft-…` 从 stdin 保留用户对全部待答问题的回答，未解决部分继续加 `--question`。修改草稿使已有预览失效。
+- 在 LabNote 内维护通用模板时，用 `jot --protocol-template "Generic Index"` 新建独立模板草稿。参数只放可展示的通用标题，正文走 stdin。用 `list` 或 `today` 查找 `kind` 为 `protocol-template` 的草稿，用 `get` 读取后按编号追加。模板和单次计划分开维护。草稿编号只供查找，正式引用使用确认归档后的 Protocol 版本 ID。
+- 更新模板目录前用 `get` 核对当前 `revision`，用 `list` 中对应草稿的 `outline` 作为修改起点。将完整目录数组通过 stdin 交给 `outline draft-… --revision N`。每项填写 `type`（`section` 或 `module`）、`title`、`scope`、`description`。只有模块可以另填 `protocol_id`，须引用已归档的确切版本。没有选版时省略此项，不按同名匹配。目录会显示在本机只读页面，只写通用标题、归属和简短说明，原话、文件路径和单次数据留在各自原记录。
+- 目录修改保留旧稿、使已有预览失效，不改变正式版。用一份模板草稿预览一个新 Protocol 版本时会带入当前目录。一次涉及多份时明确提供各自的目录，逐一核对预览里的对应关系。草稿修订号只用来防止覆盖并行修改。
 - `stage draft-…` 从 stdin 读一个 JSON 对象。records 是新增记录数组。patches 是已有 ID 到需修改字段的映射，只替换指定字段，数组整体替换，先读原文并保留未修改项。null 删除可选字段。更正必须带 reason。include 可合并其他尚未单独 stage 的草稿，不能重复主草稿。
 - `preview draft-…` 复核上次 stage 的结果。**在此停下等用户确认**。仅在确认后用 `approve draft-… --confirm 本次预览码`。旧提案失效时，重新读取记录并重新预览。不允许自动串联 stage 和 approve。
 - `backup` 创建数据库快照。每次批准前已有自动快照，快照不含外部文件。用 `export` 重建所有英文 Markdown 和 dashboard/index.html。日记在 daily/YYYY-MM-DD.md，协议在 protocols/ID.md，其他记录在 experiments/ID.md。

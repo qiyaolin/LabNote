@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>LabNote · 计划与回顾</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../readings/model.js"></script>
+  <script defer src="plan.js"></script>
+  <script defer src="workspace.js"></script>
+</head>
+<body>
+  <header>
+    <div class="frame top">
+      <a class="brand" href="#today" aria-label="LabNote 今日工作">
+        <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M9 8v16h14M14 8h9m-9 5h9m-9 5h6" stroke="white" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        LabNote
+      </a>
+      <nav aria-label="工作区">
+        <a href="#today">今日工作</a>
+        <a href="#plan">本次计划</a>
+        <a href="#brief">收工简报</a>
+      </nav>
+      <div class="demo"><span>离线示例</span><button type="button" id="reset">重置</button></div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="heading">
+      <div><div class="kicker" id="scope"></div><h1 id="title"></h1></div>
+      <div id="dates" role="group" aria-label="查看日期"></div>
+    </div>
+    <div id="content"></div>
+    <p id="message" role="status"></p>
+  </main>
+  <footer class="frame">设计走查 · 仅含虚构资料，页面刷新后恢复示例。未连接私人库。</footer>
+  <noscript>需要在浏览器中启用 JavaScript 查看本地示例。</noscript>
+</body>
+</html>

@@ -182,10 +182,24 @@ def load_records(db):
             db.execute("SELECT * FROM records ORDER BY id")}
 
 
+def draft_outline(notes):
+    """Only an explicitly submitted outline is visible outside the draft."""
+    if notes[0].get("kind") == "protocol-template":
+        return next((n["outline"] for n in reversed(notes) if "outline" in n), None)
+
+
 def open_drafts(db):
-    return [{"id": r["id"], "date": r["day"], "title": r["title"],
-             "questions": json.loads(r["questions"]), "staged": bool(r["proposal"])}
-            for r in db.execute("SELECT * FROM drafts WHERE archived_by IS NULL ORDER BY rowid")]
+    drafts = []
+    for r in db.execute("""SELECT id, day, title, questions, proposal IS NOT NULL AS staged, notes
+                           FROM drafts WHERE archived_by IS NULL ORDER BY rowid"""):
+        notes = json.loads(r["notes"])
+        item = {"id": r["id"], "date": r["day"], "title": r["title"], "kind": notes[0].get("kind"),
+                "questions": json.loads(r["questions"]), "staged": bool(r["staged"])}
+        outline = draft_outline(notes)
+        if outline:
+            item["outline"] = outline
+        drafts.append(item)
+    return drafts
 
 
 def annotation_page():

@@ -80,6 +80,84 @@ class Workflow(unittest.TestCase):
         for key in ("demo-017", "DEMO-01", "1", "CT-A"):
             self.assertIn("Unknown local Benchling ID", self.call("get", "--benchling", key, fails=True))
 
+    def test_protocol_template_draft_is_distinct_and_private_until_approval(self):
+        title = "Generic Index"
+        draft = self.call("jot", "--protocol-template", title, body="Private source text")["draft"]
+        other = self.call("jot", "--title", title, body="Ordinary private note")["draft"]
+        for flag, value in (("--title", title), ("--draft", other)):
+            result = subprocess.run([*CMD, "--home", str(self.root), "jot", "--protocol-template",
+                                     title, flag, value], input="Conflicting options",
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+
+        def check_drafts(command, staged):
+            drafts = {d["id"]: d for d in self.call(command)["drafts"]}
+            self.assertEqual(drafts[draft]["title"], title)
+            self.assertEqual(drafts[draft]["kind"], "protocol-template")
+            self.assertEqual(drafts[draft]["staged"], staged)
+            self.assertNotEqual(drafts[other].get("kind"), "protocol-template")
+
+        check_drafts("list", False)
+        self.call("jot", "--draft", draft, body="Private revision text")
+        self.assertEqual([n["text"] for n in self.call("get", draft)["notes"]],
+                         ["Private source text", "Private revision text"])
+        check_drafts("today", False)
+        template = dict(id="INDEX-V1", date=DATE, kind="protocol", title=title,
+                        family=title, version=1, status="template", notes="Index edition one")
+        preview = self.call("stage", draft, body={"records": [template]})
+        self.assertEqual(self.call("preview", draft), preview)
+        check_drafts("list", True)
+        dashboard = self.root / "dashboard/index.html"
+        html = dashboard.read_text(encoding="utf-8")
+        for private in ("Private source text", "Private revision text", "Ordinary private note",
+                        "Index edition one"):
+            self.assertNotIn(private, html)
+        self.call("approve", draft, "--confirm", preview["confirmation"])
+        self.assertEqual([d["id"] for d in self.call("today")["drafts"]], [other])
+        published = dashboard.read_text(encoding="utf-8")
+        self.assertIn("Index edition one", published)
+        self.assertNotIn("Private source text", published)
+        self.assertNotIn("Private revision text", published)
+
+    def test_template_outline_history_and_version_pinning(self):
+        first = record("INDEX-1", "protocol", family="Index", version=1, status="template")
+        self.save({"records": [first]})
+        draft = self.call("jot", "--protocol-template", "Guide", body="Private source notes")["draft"]
+        other = self.call("jot", "--title", "Guide", body="A separate plan")["draft"]
+        section = dict(type="section", title="Sources", scope="One per file", description="File label")
+        module = dict(type="module", title="Index", scope="Shared", description="File references")
+        rows = [section, dict(module, protocol_id="INDEX-1"), module]
+        self.call("outline", other, "--revision", "1", body=rows, fails=True)
+        self.call("outline", draft, "--revision", "1", body=[dict(module, protocol_id="UNKNOWN")], fails=True)
+        changed = self.call("outline", draft, "--revision", "1", body=rows)
+        self.assertEqual(changed["revision"], 2)
+        self.call("outline", draft, "--revision", "1", body=[module], fails=True)
+        self.call("jot", "--draft", draft, body="Unpublished remarks")
+        self.save({"records": [dict(first, id="INDEX-2", version=2)]})
+        index = {d["id"]: d for d in self.call("list")["drafts"]}
+        self.assertEqual(index[draft]["outline"], rows)
+        self.assertNotIn("outline", index[other])
+        guide = record("GUIDE", "protocol", family="Guide", version=1, status="template")
+        preview = self.call("stage", draft, body={"records": [guide]})
+        self.assertEqual(preview["changes"][0]["after"]["outline"], rows)
+        self.assertEqual(preview["related_records"], ["INDEX-1"])
+        revision = self.call("get", draft)["revision"]
+        revised = [dict(section, description="Original file label"), *rows[1:]]
+        self.call("outline", draft, "--revision", str(revision), body=revised)
+        self.call("preview", draft, fails=True)
+        self.assertEqual(self.call("get", draft)["notes"][1]["outline"], rows)
+        self.call("stage", draft, body={"records": [dict(guide, outline=rows)]}, fails=True)
+        current = self.call("stage", draft, body={"records": [guide]})
+        self.assertEqual(self.call("preview", draft), current)
+        self.call("approve", draft, "--confirm", current["confirmation"])
+        self.assertEqual(self.call("get", "GUIDE")["record"]["outline"], revised)
+        self.assertEqual(self.call("get", "INDEX-1")["referenced_by"], ["GUIDE"])
+        self.assertEqual(self.call("get", "INDEX-2")["referenced_by"], [])
+        self.assertIn("INDEX-1.md", (self.root / "protocols/GUIDE.md").read_text(encoding="utf-8"))
+        html = (self.root / "dashboard/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("Private source notes", html)
+        self.assertNotIn("Unpublished remarks", html)
+
     def test_questions_and_included_notes(self):
         a = self.call("jot", "--question", "Which repeat?", body="今天拍完了")["draft"]
         b = self.call("jot", body="原话不公开")["draft"]
@@ -328,8 +406,14 @@ class Workflow(unittest.TestCase):
         self.assertIn("loading", shared[0]["title"].lower())
         imaging, = [t for t in planned if "IMG-03" in t.get("links", [])]
         self.assertEqual((imaging["start"], imaging["end"]), ("10:00", "11:00"))
-        self.assertIn("F03 and F04", imaging["title"])
+        self.assertIn("wells B03 and B04 on PL-02", imaging["title"])
+        plate = self.call("get", "IMG-03")["record"]
+        self.assertIn("Glass-bottom 96-well plate PL-02", plate["title"])
+        self.assertNotIn("fields_of_view", plate)
+        self.assertEqual([s["position"] for s in plate["samples"]], ["B01", "B02", "B03", "B04"])
+        self.assertEqual([s["position"] for s in plate["samples"] if s.get("result")], ["B01", "B02"])
         # The unresolved F03 alias belongs to a different session.
+        self.assertIn("F03", self.call("get", "IMG-02")["record"]["fields_of_view"])
         self.assertIn("Waiting on T-01", day["alerts"]["T-04"])
         for task in (shared[0], imaging):
             self.assertNotIn(task["id"], day["alerts"])

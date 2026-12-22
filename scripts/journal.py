@@ -7,8 +7,8 @@ import re
 from datetime import date
 from uuid import uuid4
 
-from model import alerts, benchling_index, references, validate, validate_shapes
-from vault import load_records, now, open_drafts, packed, snapshot, verify_file
+from model import alerts, benchling_index, references, validate, validate_outline, validate_shapes
+from vault import draft_outline, load_records, now, open_drafts, packed, snapshot, verify_file
 
 
 def day(value):
@@ -46,9 +46,34 @@ def new_draft(db, entry, when, title, questions=(), source=None):
     return key
 
 
-def jot(db, text, *, when=None, title=None, key=None, questions=(), answer=False, source=None):
+def _append_entry(db, current, entry, questions):
+    db.execute("""UPDATE drafts SET notes=?, questions=?, proposal=NULL, revision=revision+1
+                  WHERE id=?""", (packed(current["notes"] + [entry]), packed(questions), current["id"]))
+
+
+def update_outline(db, key, revision, rows):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        current = draft(db, key)
+        if current["notes"][0].get("kind") != "protocol-template":
+            raise ValueError("Select a protocol template draft.")
+        if revision != current["revision"]:
+            raise ValueError("The draft has changed. Read its current revision before editing.")
+        validate_outline(rows, load_records(db))
+        if rows == draft_outline(current["notes"]):
+            raise ValueError("The template outline is unchanged.")
+        entry = {"at": now(), "text": "Updated the document outline.", "outline": rows}
+        _append_entry(db, current, entry, current["questions"])
+    return {"draft": key, "revision": revision + 1, "outline": rows}
+
+
+def jot(db, text, *, when=None, title=None, key=None, questions=(), answer=False, source=None,
+        template_title=None):
     question_list = [nonempty(q, "question") for q in questions]
     entry = {"at": now(), "text": nonempty(text, "note or response")}
+    if template_title is not None:
+        title = nonempty(template_title, "template title")
+        entry["kind"] = "protocol-template"
     with db:
         db.execute("BEGIN IMMEDIATE")
         if not key:
@@ -61,8 +86,7 @@ def jot(db, text, *, when=None, title=None, key=None, questions=(), answer=False
                 entry["answers_for"] = current["questions"]
             else:
                 question_list = current["questions"] + question_list
-            db.execute("""UPDATE drafts SET notes=?, questions=?, proposal=NULL, revision=revision+1
-                          WHERE id=?""", (packed(current["notes"] + [entry]), packed(question_list), key))
+            _append_entry(db, current, entry, question_list)
     return {"draft": key, "questions": question_list, "source": source}
 
 
@@ -137,6 +161,16 @@ def build_preview(root, db, key, proposal):
             raise ValueError(f"{uid} already exists. Use patches to edit a record.")
         after[uid] = record
         changed.append(uid)
+    # Carry a single outline into its version preview. Never pair multiple documents by order.
+    outlines = [outline for d in drafts if (outline := draft_outline(d["notes"]))]
+    if outlines:
+        protocols = [uid for uid in changed if after[uid].get("kind") == "protocol"]
+        if len(outlines) == len(protocols) == 1 and "outline" not in after[protocols[0]]:
+            uid = protocols[0]
+            after[uid] = {**after[uid], "outline": outlines[0]}
+        for outline in outlines:
+            if not any(after[uid].get("outline") == outline for uid in protocols):
+                raise ValueError("Include the current template outline in its protocol version.")
     # Stored JSON sorts map keys. Match that order so reloading a multi-record
     # correction preserves its preview and confirmation code.
     for uid, patch in sorted(proposal.get("patches", {}).items()):

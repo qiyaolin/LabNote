@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LabNote · 实验计划</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="frame top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M9 8v16h14M14 8h9m-9 5h9m-9 5h6" stroke="white" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        </svg>
+        LabNote
+      </div>
+      <nav aria-label="工作区">
+        <button data-go="plans">实验计划</button>
+        <button data-go="library">Protocol 库</button>
+        <button data-go="today">今日工作</button>
+        <button data-go="brief">收工简报</button>
+        <button data-go="archive">已归档</button>
+      </nav>
+      <div class="demo"><i></i> 本地试用库 · 仅限虚构数据</div>
+    </div>
+  </header>
+  <main class="frame" id="main"><p>正在打开计划工作台…</p></main>
+  <div id="message" role="status" hidden></div>
+  <dialog id="modal" aria-labelledby="question">
+    <h2 id="question"></h2><p id="detail"></p>
+    <div class="tools"><button id="cancel">返回</button><button id="proceed" class="primary">继续</button></div>
+  </dialog>
+</body>
+</html>

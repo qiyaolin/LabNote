@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from model import alerts, benchling_index, references, validate, validate_id, validate_shapes
+from model import (alerts, benchling_index, references, validate, validate_id, validate_outline,
+                   validate_shapes)
 
 
 def record(kind, ident, **values):
@@ -62,6 +63,50 @@ class TestRecords(unittest.TestCase):
         digest = "f" * 64
         validate(notebook({**protocol, "source": f"protocols/originals/{digest}.docx",
                            "sha256": digest}))
+
+    def test_outline_references_only_explicit_versions(self):
+        first = record("protocol", "INDEX-1", family="Index", version=1, status="template")
+        second = dict(first, id="INDEX-2", version=2)
+        section = dict(type="section", title="Sources", scope="Document", description="Source list")
+        module = dict(type="module", title="Index", scope="Collection", description="Shared directory")
+        outline = [section, module, dict(module, protocol_id="INDEX-1"), dict(module, protocol_id="INDEX-1")]
+        book = record("protocol", "BOOK", family="Guide", version=1, status="template", outline=outline)
+        validate_outline(outline, notebook(first, second))
+        validate(notebook(book, first, second))
+        self.assertEqual(references(book), ["INDEX-1"])
+        self.assertEqual(references(dict(book, outline=[module])), [])
+        # String steps and run step rows are independent of the document outline.
+        guide = dict(book, status="approved", steps=["Review index"])
+        run = record("run", "R", assay="Other", protocol_id="BOOK", steps=[dict(step=1, status="done")])
+        validate(notebook(first, guide, run))
+
+    def test_outline_rules_for_working_and_approved_documents(self):
+        index = record("protocol", "INDEX", family="Index", version=1, status="template")
+        book = dict(index, id="BOOK", family="Guide")
+        records = notebook(index, record("design", "OTHER"))
+        module = dict(type="module", title="Names", scope="File", description="Directory")
+        for outline in (
+            None, {}, [], ["Names"], [dict(module, type="unknown")], [dict(module, extra="x")],
+            [dict(module, title=" ")], [dict(module, scope=None)], [dict(module, description="")],
+            [{"type": "section", "title": "Sources", "scope": "File"}],
+            [dict(module, type="section", protocol_id="INDEX")], [dict(module, protocol_id="")],
+            [dict(module, protocol_id="MISSING")], [dict(module, protocol_id="OTHER")],
+        ):
+            with self.subTest(outline=outline):
+                with self.assertRaises(ValueError):
+                    validate_outline(outline, records)
+                with self.assertRaises(ValueError):
+                    validate({**records, "BOOK": dict(book, outline=outline)})
+
+    def test_outline_rejects_self_and_indirect_module_cycles(self):
+        def document(key, target):
+            row = dict(type="module", title="Sources", scope="File", description="Index", protocol_id=target)
+            return record("protocol", key, family=key, version=1, status="template", outline=[row])
+
+        for graph in (notebook(document("A", "A")),
+                      notebook(document("A", "B"), document("B", "C"), document("C", "A"))):
+            with self.assertRaisesRegex(ValueError, "cycle"):
+                validate(graph)
 
     def test_shared_evidence_and_changed_reference(self):
         def construct(key, pos):

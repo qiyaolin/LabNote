@@ -607,11 +607,16 @@
     "id": "IMG-03",
     "kind": "run",
     "date": "2026-12-13",
-    "title": "Microscopy of reference slides A and B",
+    "title": "Live-cell imaging · Glass-bottom 96-well plate PL-02",
     "assay": "Imaging",
     "status": "active",
-    "fields_of_view": "Slide A complete. Slide B fields F01 and F02 acquired. F03 and F04 remain.",
-    "notes": "This session is independent of the image indexes for IMG-01 and IMG-02."
+    "samples": [
+      {"position": "B01", "sample": "PL-02 · Live human-derived cells", "result": "Imaging complete."},
+      {"position": "B02", "sample": "PL-02 · Live human-derived cells", "result": "Imaging complete."},
+      {"position": "B03", "sample": "PL-02 · Live human-derived cells"},
+      {"position": "B04", "sample": "PL-02 · Live human-derived cells"}
+    ],
+    "notes": "Imaging is complete for two of four selected wells on PL-02. Wells B03 and B04 remain. The field labels in IMG-01 and IMG-02 belong to separate sessions."
   },
   {
     "id": "WB-08",
@@ -635,7 +640,7 @@
     "id": "T-09",
     "kind": "task",
     "date": "2026-12-14",
-    "title": "Microscopy · Acquire fields F03 and F04 on slide B",
+    "title": "Microscopy · Image wells B03 and B04 on PL-02",
     "status": "planned",
     "start": "10:00",
     "end": "11:00",
@@ -726,11 +731,11 @@
     "kind": "daily",
     "date": "2026-12-14",
     "title": "Microscopy and shared WB gel",
-    "plan": ["Complete slide B imaging for IMG-03 (T-09).", "Gel 01 loading for WB-08 and WB-09 (T-10).", "Finish the lane map and A17 log.", "Review image and blot captions."],
+    "plan": ["Image wells B03 and B04 on PL-02 for IMG-03 (T-09).", "Gel 01 loading for WB-08 and WB-09 (T-10).", "Finish the lane map and A17 log.", "Review image and blot captions."],
     "completed": ["Samples for WB-08 and WB-09 are prepared.", "Linked one four-lane map to both constructs.", "Logged the reserve observation under A17."],
     "observations": ["The Indigo card for B-02 has no number."],
     "data": ["Shared lane illustration, L1–L4", "A17 reserve note"],
-    "pending": ["Slide B fields F03 and F04 (T-09).", "Shared Gel 01 loading (T-10).", "Confirm the IMG-02 F03 alias before comparing repeats.", "Resolve the afternoon overlap and check panel B.", "Look up the Indigo card number."],
+    "pending": ["PL-02 wells B03 and B04 (T-09).", "Shared Gel 01 loading (T-10).", "Confirm the IMG-02 F03 alias before comparing repeats.", "Resolve the afternoon overlap and check panel B.", "Look up the Indigo card number."],
     "tomorrow": ["Summarize R01 and R02 separately.", "Review the empty blot panel template."],
     "links": ["T-09", "T-10", "T-01", "T-07", "T-08"]
   }

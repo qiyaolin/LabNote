@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>LabNote · 计算表</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/grid.css">
+  <script src="/formula.js" defer></script>
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <svg width="29" height="32" viewBox="0 0 29 32" aria-hidden="true">
+        <path fill="#81e3c6" d="M2 1h19l6 6v23H2z"/>
+        <path fill="none" stroke="#15353c" stroke-width="2" d="M8 1v29m5-21h7m-7 6h9m-9 6h5"/>
+      </svg>
+      LabNote
+    </div>
+    <button id="new" disabled>＋ 新建工作簿</button>
+    <div class="rail-title">私人草稿 <span id="count"></span></div>
+    <nav id="drafts" aria-label="草稿列表"></nav>
+    <div class="private"><span></span>本机私人库<small>仅在这台电脑上编辑</small></div>
+  </aside>
+  <main>
+    <header>
+      <div class="state"><span id="state">计划草稿</span><small id="status" role="status">正在连接私人库…</small></div>
+      <div class="actions">
+        <button id="history" disabled>修订历史</button>
+        <button id="save" class="primary" disabled title="Ctrl + S">保存草稿</button>
+      </div>
+    </header>
+    <div id="notice" role="alert" hidden></div>
+    <div id="conflict" hidden>
+      <button id="reload">重新载入已存版本</button>
+      <button id="copy">将本页内容另存为新草稿</button>
+    </div>
+    <form id="editor" hidden autocomplete="off" spellcheck="false">
+      <fieldset id="fields">
+        <div class="doc-bar">
+          <input id="title" maxlength="200" required placeholder="工作簿名称" aria-label="工作簿名称">
+          <div class="mode"><button type="button" id="show-grid" aria-pressed="true">计算表</button>
+            <button type="button" id="show-details" aria-pressed="false">草稿资料</button></div>
+        </div>
+        <div id="workbook">
+          <div class="grid-tools">
+            <button type="button" id="undo-sheet" title="撤销 Ctrl+Z">↶ 撤销</button>
+            <button type="button" id="redo-sheet" title="重做 Ctrl+Y">↷ 重做</button>
+            <button type="button" id="fill-down" title="按住 Shift 选中区域，向下填充首行公式或数值 Ctrl+D" disabled>向下填充</button>
+            <button type="button" id="rename-sheet">重命名</button>
+            <button type="button" id="remove-sheet">删除表</button>
+            <button type="button" id="example">跨表示例</button>
+            <button type="button" id="help">使用说明</button>
+          </div>
+          <div id="tips" hidden>选中单元格后直接输入，双击或按 F2 编辑原式。按 Enter 确认，Esc 取消。数值用小数点，省略千位分隔符。输入 = 后可以切换表格点选引用的单元格。按住 Shift 点击可选取矩形区域。Ctrl + D 向下填充并调整相对引用，复制粘贴保留原公式。Ctrl + S 保存。</div>
+          <div class="formula-bar">
+            <output id="address">A1</output><span>ƒx</span>
+            <input id="formula" maxlength="8192" aria-label="数值或公式" placeholder="输入数值、文字或 = 开头的公式">
+            <button type="button" id="enter-cell" title="确认输入" aria-label="确认输入">✓</button>
+          </div>
+          <div id="matrix"><table aria-label="计算表格"></table></div>
+          <div class="tab-bar">
+            <button type="button" id="add-sheet" aria-label="新增工作表" title="新增工作表">＋</button>
+            <div id="tabs"></div>
+          </div>
+          <div class="grid-foot">
+            <div id="cell-info" aria-live="polite"></div>
+            <div class="expand"><button id="more-rows" type="button">＋ 行</button><button id="more-cols" type="button">＋ 列</button></div>
+          </div>
+        </div>
+        <div class="workspace" hidden>
+          <div class="content">
+            <section class="card document">
+              <label for="body" class="caption">草稿正文</label>
+              <textarea id="body" maxlength="100000" rows="8" placeholder="可选的文字说明…" spellcheck="false"></textarea>
+            </section>
+            <section class="card">
+              <div class="line"><h2>资料引用</h2><button id="add-ref" type="button">＋ 添加资料</button></div>
+              <p class="hint">只保存名称与位置，原文件留在原处。</p>
+              <div id="references"></div>
+            </section>
+          </div>
+          <div class="details">
+            <section class="card">
+              <h2>资料核对</h2>
+              <div class="metric"><strong id="ref-count">0 / 0</strong> <small>名称与位置齐全</small></div>
+              <progress id="coverage" max="1" value="0" aria-label="资料字段填写比例"></progress>
+              <div id="missing"></div>
+            </section>
+            <section class="card">
+              <h2>模板来源</h2>
+              <label for="template" class="hint">选择本次引用的文档</label>
+              <select id="template"></select>
+              <div id="snapshot"></div>
+            </section>
+            <section id="questions" class="card" hidden></section>
+            <p class="hint foot">保存只更新这份草稿。正式归档仍需单独核对英文预览并确认。</p>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+  <dialog id="history-dialog" aria-labelledby="history-heading">
+    <div class="line"><h2 id="history-heading">修订历史</h2><button id="close" autofocus>关闭</button></div>
+    <p class="hint">以下为此前保存的内容，按时间倒序显示。</p>
+    <div id="revisions"></div>
+  </dialog>
+</body>
+</html>

@@ -57,11 +57,16 @@ def cli():
             choice = s.add_mutually_exclusive_group()
             choice.add_argument("--draft", help="Append to this open draft, replacing any staged preview")
             choice.add_argument("--title", help="New draft label, without raw private details")
+            choice.add_argument("--protocol-template", metavar="TITLE",
+                                help="Start a working template in the Protocol Library with this display title")
             s.add_argument("--date", type=journal.day)
         else:
             s.add_argument("id", help="Open draft")
         s.add_argument("--text", help="Defaults to stdin, preferred for private text")
         s.add_argument("--question", action="append", default=[], help="Open issue that blocks staging")
+    outline = sub.add_parser("outline", help="Update the visible document outline of a template draft from JSON stdin")
+    outline.add_argument("id", help="Open template draft ID")
+    outline.add_argument("--revision", required=True, type=int, help="Current draft revision returned by get")
     ingest = sub.add_parser("ingest", help="Archive a local protocol and draft its untrusted extracted text")
     ingest.add_argument("path", type=Path)
     ingest.add_argument("--date", type=journal.day)
@@ -80,7 +85,7 @@ def schema(kind):
     def describe(name, key):
         if key in ("step", "version"):
             return "positive integer"
-        if key in ROW_FIELDS and name != "protocol":
+        if key in ROW_FIELDS and not (name == "protocol" and key == "steps"):
             return [{k: describe("nested", k) for k in ROW_FIELDS[key]}]
         return ["text"] if key in ARRAY_FIELDS else "text"
     return {k: {"required": REQUIRED[k], "fields": {f: describe(k, f) for f in FIELDS[k]}}
@@ -199,10 +204,14 @@ def dispatch(args):
             if args.draft and args.date:
                 raise ValueError("An appended note inherits the draft date.")
             result = journal.jot(db, args.text or sys.stdin.read(), key=args.draft,
-                                 when=args.date, title=args.title, questions=args.question)
+                                 when=args.date, title=args.title, questions=args.question,
+                                 template_title=args.protocol_template)
         elif cmd == "resolve":
             result = journal.jot(db, args.text or sys.stdin.read(), key=args.id, answer=True,
                                  questions=args.question)
+        elif cmd == "outline":
+            rows = json.load(sys.stdin, object_pairs_hook=unique_object)
+            result = journal.update_outline(db, args.id, args.revision, rows)
         elif cmd == "stage":
             raw = args.file.read_text(encoding="utf-8-sig") if args.file else sys.stdin.read()
             proposal = json.loads(raw, object_pairs_hook=unique_object)

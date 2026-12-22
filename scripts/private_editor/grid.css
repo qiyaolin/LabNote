@@ -1,0 +1,57 @@
+.doc-bar,.mode,.grid-tools,.formula-bar,.tab-bar,#tabs,.grid-foot,.expand {display:flex;align-items:center;min-width:0;gap:6px}
+.doc-bar {justify-content:space-between;margin-bottom:18px;gap:18px}
+.doc-bar #title {width:100%;min-width:0;background:none;font-size:23px;letter-spacing:-.025em;padding:3px 0}
+.doc-bar #title:focus {background:white}
+.mode {flex:none;padding:3px;background:#e1e8ec;border-radius:9px;gap:2px}
+.mode button {padding:6px 12px;background:none;border:none;font-size:13px;font-weight:500;color:var(--muted)}
+.mode button[aria-pressed=true] {background:white;color:var(--ink);box-shadow:0 1px 3px #102b3a1a;font-weight:650}
+#workbook {border:1px solid #cbd8de;border-radius:12px;min-width:0;overflow:hidden;background:white;box-shadow:0 2px 6px #18394508}
+#workbook button {border:1px solid transparent;font-size:13px;padding:5px 10px;border-radius:6px;font-weight:500;white-space:nowrap}
+#workbook button:hover:enabled {border-color:#acd1c6;background:#edfaf5}
+.grid-tools {padding:8px;flex-wrap:wrap;border-bottom:1px solid var(--edge)}
+#workbook #example {margin-left:auto;color:var(--green);background:#e9f6f1;font-weight:600}
+#workbook #help {color:#425c6f}
+#workbook #remove-sheet:hover:enabled {background:#fff5f0;color:#a73529;border-color:#efd6ce}
+#tips {font-size:13px;line-height:1.7;padding:10px 15px;color:var(--muted);background:#f3f8fa}
+.formula-bar {border-bottom:1px solid #becfd6;font-size:14px;min-height:45px;gap:0}
+#address {min-width:70px;color:#294d5d;text-align:center;font:600 13px Consolas,monospace}
+.formula-bar span {border-left:1px solid var(--edge);padding:1px 13px;font:italic 18px Georgia,serif;color:var(--green)}
+#formula {border:0;border-radius:4px;padding:8px 4px;flex:1;min-width:0;font:14px/1.5 Consolas,monospace}
+#formula:focus-visible {outline:none;box-shadow:inset 0 -2px var(--green)}
+#workbook #enter-cell {color:#08715d;margin:4px;font-size:16px}
+#matrix {height:clamp(310px,calc(100dvh - 368px),850px);max-width:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#bbcbd3 #f0f4f6}
+#matrix table {border-collapse:separate;border-spacing:0;font-size:14px;table-layout:fixed;min-width:100%;white-space:nowrap;user-select:none}
+#matrix th,#matrix td {padding:5px 10px;border:solid #e0e7eb;border-width:0 1px 1px 0;min-width:120px;max-width:185px;height:35px;overflow:hidden;text-overflow:ellipsis;cursor:cell}
+#matrix th {font-weight:500;font-size:12px;background:#f0f5f7;color:#4b687a;cursor:default;position:sticky;z-index:2;border-color:#d6e0e5}
+#matrix thead th {top:0;height:30px}
+#matrix tr th:first-child {left:0;min-width:44px;width:44px;max-width:44px;padding-inline:3px}
+#matrix thead th:first-child {z-index:3;background:#e7eef2}
+#matrix td[data-kind=number] {text-align:right;font-variant-numeric:tabular-nums}
+#matrix td.formula {color:#076550;background:#f2fbf7;font-weight:600}
+#matrix td[data-kind=error] {background:#fff2f0;color:#ae3425}
+#matrix td[data-kind=pending] {background:#fffaea;color:#96600a;font-size:13px}
+#matrix td:hover {background:#f0f7fa}
+#matrix th.pointing,#matrix td.range {background:#d7efe6;color:#0d5d4c}
+#matrix td.selected {position:relative;outline:2px solid var(--green);outline-offset:-2px;z-index:1}
+.tab-bar {gap:0;background:#edf3f6;border-block:1px solid #ccd9df}
+#tabs {overflow:auto;gap:0;scrollbar-width:thin}
+#workbook #tabs button {border:0;padding:10px 20px;border-radius:0;border-right:1px solid #d5e1e6;max-width:230px;overflow:hidden;text-overflow:ellipsis;background:transparent}
+#workbook #tabs button[aria-pressed=true] {color:var(--green);font-weight:700;box-shadow:inset 0 -3px var(--green);background:white}
+#workbook #add-sheet {font-size:17px;background:none;color:var(--green)}
+.grid-foot {padding:6px 12px 6px 16px;justify-content:space-between;font-size:12px;color:var(--muted);gap:10px}
+#cell-info {overflow-wrap:anywhere;min-width:0}
+#workbook #cell-info button {font-size:12px;color:#875008;background:#fff6e0}
+#workbook .expand {gap:3px;flex:none}
+#workbook .expand button {font-size:12px;color:var(--green);padding-inline:4px}
+@media(max-width:740px) {
+  .doc-bar {flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .doc-bar #title {font-size:19px}
+  #workbook button {font-size:12px;padding:5px 7px}
+  .grid-tools {gap:2px;padding:6px}
+  .grid-foot {flex-wrap:wrap;gap:3px;padding:8px}
+  #address {min-width:49px}
+  .formula-bar span {padding-inline:7px}
+  #matrix {height:49dvh;min-height:300px}
+  #matrix th,#matrix td {min-width:104px}
+  #matrix tr th:first-child {min-width:32px;width:32px}
+}

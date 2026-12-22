@@ -86,6 +86,29 @@ class MarkdownTests(unittest.TestCase):
         self.assertIn("../daily/2026-05-10.md", plan)
         self.assertIn("| Fields of view | 4 |", files["experiments/IMG.md"])
 
+    def test_document_outline_links_only_the_selected_module_version(self):
+        files = pages(
+            record("protocol", "CATALOG", family="Catalog", version=4, status="template", outline=[
+                dict(type="module", title="Index", scope="Per file", description="Original name",
+                     protocol_id="IDX-1"),
+                dict(type="section", title="Title | source", scope="<Folder>", description="A\nB"),
+                dict(type="module", title="Index", scope="Per folder", description="Current name"),
+            ]),
+            record("protocol", "IDX-1", family="Index", title="Index", version=1, steps=["Read title"]),
+            record("protocol", "IDX-2", family="Index", title="Index", version=2, steps=["Read name"]),
+        )
+        catalog = files["protocols/CATALOG.md"]
+        self.assertIn("## Document Outline", catalog)
+        self.assertIn(
+            "| Module | Index | Per file | Original name | [IDX-1 · Index](../protocols/IDX-1.md) · v1 |\n"
+            "| Section | Title &#124; source | &lt;Folder&gt; | A<br>B | — |\n"
+            "| Module | Index | Per folder | Current name | No version selected |", catalog)
+        self.assertNotIn("## Steps", catalog)
+        self.assertNotIn("IDX-2", catalog)
+        self.assertEqual(catalog.count("../protocols/IDX-1.md"), 1)
+        self.assertIn("../protocols/CATALOG.md", files["protocols/IDX-1.md"])
+        self.assertIn("## Steps", files["protocols/IDX-1.md"])
+
     def test_approved_step_and_shared_evidence(self):
         files = pages(
             record("protocol", "V1", family="Review", version=1, steps=["Old A", "Old B"]),

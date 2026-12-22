@@ -219,6 +219,27 @@ def check(browser, home, demo):
     if demo:
         page.set_viewport_size({"width": 320, "height": 670})
         check_archive(page)
+    else:
+        for option in ("--title", "--protocol-template"):
+            new = json.loads(subprocess.check_output(cmd + ["jot", option, "Generic Index"],
+                                                     input=b"Private draft body"))
+        outline = [dict(type="section", title="Sources <A>", scope="Per document", description="File label"),
+                   dict(type="module", title="Index", scope="Shared", description="Shared references")]
+        subprocess.check_output(cmd + ["outline", new["draft"], "--revision", "1"],
+                                input=json.dumps(outline).encode("utf-8"))
+        page.goto("about:blank")
+        page.set_content(index.read_text(encoding="utf-8"))
+        page.get_by_role("link", name="View in Protocol Library").click()
+        expect(page.locator("h1")).to_have_text("Protocol Library")
+        expect(page.get_by_text("Generic Index", exact=True)).to_have_count(1)
+        expect(page.locator(".review .badge")).to_have_text("Draft")
+        expect(page.locator("#content")).not_to_contain_text("No protocols yet")
+        page.get_by_role("link", name="View outline").click()
+        expect(page.locator("h1")).to_have_text("Generic Index")
+        expect(page.locator(".doc-outline h3")).to_have_text(["Sources <A>", "Index"])
+        expect(page.locator(".doc-outline .version")).to_have_text("No version selected")
+        expect(page.locator("#content")).not_to_contain_text("Private draft body")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     print(f"{len(PAGES)} views, {len(records)} records, {len(links)} distinct links checked.")
     page.close()

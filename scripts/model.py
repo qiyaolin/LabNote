@@ -18,7 +18,7 @@ _TYPES = {
     "design": ("", "objective hypothesis groups controls replicates readouts data_plan protocol_id"),
     "task": ("status", "start end depends_on preparation"),
     "daily": ("", "plan completed observations data pending tomorrow"),
-    "protocol": ("family version", "steps source sha256"),
+    "protocol": ("family version", "outline steps source sha256"),
     "construct": ("", "project target attempts candidates"),
     "culture": ("batch cell_line event",
                 "parent_id passage vessel location confluency morphology action next_action run_id"),
@@ -27,6 +27,7 @@ _TYPES = {
                      "settings analysis_version fields_of_view rois antibodies"),
 }
 _ROWS = {
+    "outline": ("type title scope description", "protocol_id"),
     "attempts": ("date label status", "id design_id run_id"),
     "candidates": ("id status", "label attempt_id run_id position conclusion storage "
                                  "sequence_status benchling_id"),
@@ -58,7 +59,7 @@ def validate_id(value: str) -> None:
                          "digits, _ or -, starting with a letter.")
 
 
-def _validate_path(path: str, where: str) -> None:
+def validate_path(path: str, where: str) -> None:
     # Accept both platforms regardless of which one is performing validation.
     normalized = path.replace("\\", "/")
     local = re.sub(r"^[A-Za-z]:/", "", normalized)
@@ -68,6 +69,15 @@ def _validate_path(path: str, where: str) -> None:
             or any(p.rstrip() == ".." or _DEVICE.fullmatch(p.split(".")[0].rstrip()) for p in parts)
             or not PureWindowsPath(path).name or any(ord(c) < 32 for c in path)):
         raise ValueError(f"{where}: expected a local file path without traversal")
+
+
+def _outline_entry(item, where):
+    if item["type"] not in ("section", "module"):
+        raise ValueError(f"{where}.type: expected section or module")
+    if "protocol_id" in item:
+        if item["type"] != "module":
+            raise ValueError(f"{where}: only a module can have a protocol_id")
+        validate_id(item["protocol_id"])
 
 
 def _shape(obj, where, allowed, required):
@@ -84,14 +94,18 @@ def _shape(obj, where, allowed, required):
         if key in ARRAY_FIELDS:
             if not isinstance(value, list):
                 raise ValueError(f"{label}: expected a list")
+            if key == "outline" and not value:
+                raise ValueError(f"{label}: expected a nonempty outline")
             for i, item in enumerate(value):
                 at = f"{label}[{i}]"
-                if key in _ROWS and obj.get("kind") != "protocol":
+                if key in _ROWS and not (key == "steps" and obj.get("kind") == "protocol"):
                     _shape(item, at, ROW_FIELDS[key], _ROWS[key][0].split())
+                    if key == "outline":
+                        _outline_entry(item, at)
                 elif not isinstance(item, str) or not item.strip():
                     raise ValueError(f"{at}: expected nonempty text")
                 elif key == "attachments":
-                    _validate_path(item, at)
+                    validate_path(item, at)
             if key in _TARGETS:
                 _unique(value, label)
         elif key in ("step", "version"):
@@ -115,7 +129,7 @@ def _edges(obj):
             ids = obj[field] if field in ARRAY_FIELDS else [obj[field]]
             for record_id in ids:
                 yield field, target, record_id
-    for field in ("attempts", "candidates", "samples"):
+    for field in ("attempts", "candidates", "samples", "outline"):
         for row in obj.get(field, []):
             yield from _edges(row)
 
@@ -123,6 +137,22 @@ def _edges(obj):
 def references(record: dict) -> list[str]:
     """Return unique explicit outbound links, including evidence and samples."""
     return list(dict.fromkeys(rid for _, _, rid in _edges(record)))
+
+
+def _validate_references(rid, record, records):
+    for field, target, ref in _edges(record):
+        if ref not in records or (target and records[ref]["kind"] != target):
+            raise ValueError(f"{rid}.{field}: expected an existing {target or 'record'} "
+                             f"reference, got {ref!r}")
+        if field == "links" and ref == rid:
+            raise ValueError(f"{rid}: links must refer to other records")
+
+
+def validate_outline(outline, records: dict[str, dict]) -> None:
+    """Check an unpublished document outline against the approved record index."""
+    draft = {"outline": outline}
+    _shape(draft, "draft", ("outline",), ("outline",))
+    _validate_references("draft", draft, records)
 
 
 def _unique(values, label):
@@ -262,12 +292,7 @@ def validate(records: dict[str, dict]) -> None:
     graph = TopologicalSorter()
     daily_dates, versions = [], []
     for rid, r in records.items():
-        for field, target, ref in _edges(r):
-            if ref not in records or (target and records[ref]["kind"] != target):
-                raise ValueError(f"{rid}.{field}: expected an existing {target or 'record'} "
-                                 f"reference, got {ref!r}")
-            if field == "links" and ref == rid:
-                raise ValueError(f"{rid}: links must refer to other records")
+        _validate_references(rid, r, records)
         kind = r["kind"]
         if kind == "task":
             _task(r)
@@ -280,6 +305,8 @@ def validate(records: dict[str, dict]) -> None:
             daily_dates.append(r["date"])
         elif kind == "protocol":
             _protocol(r)
+            graph.add(rid, *(item["protocol_id"] for item in r.get("outline", [])
+                             if "protocol_id" in item))
             versions.append((r["family"].strip(), r["version"]))
         elif kind == "construct":
             _construct(r, records)

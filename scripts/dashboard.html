@@ -128,7 +128,7 @@ main {margin-left:var(--rail); min-height:100vh; overflow-wrap:anywhere}
 .review b {display:block; font-size:13.5px}
 .review p {color:var(--muted); font-size:13px; margin-top:3px}
 .review .mono {font-size:11.5px}
-.review .grow>a {display:inline-block; font-size:12px; margin-top:6px; font-weight:600}
+.review .grow>a {display:inline-flex; align-items:center; gap:3px; font-size:12px; margin-top:6px; font-weight:600}
 .review .icon {width:16px}
 .agenda-day {padding:14px 21px}
 .agenda-day>b {color:var(--muted); font-size:12px; display:block; margin-bottom:6px}
@@ -173,6 +173,14 @@ tbody tr.marked {background:var(--butter)}
 .cal-nav .btn {padding:6px 11px; margin-right:4px}
 .family details {padding:0 21px}
 .family summary {padding:0 0 14px; font-size:12px; color:var(--teal)}
+.doc-outline {list-style:none; padding:0}
+.doc-outline li {display:grid; grid-template-columns:minmax(160px,26%) minmax(0,1fr); gap:24px; padding:18px 21px}
+.doc-outline li+li {border-top:1px solid var(--line)}
+.doc-outline small {display:block; font-weight:650; color:var(--muted); margin-bottom:3px}
+.doc-outline .module-label,.doc-outline a {color:var(--teal)}
+.doc-outline p {font-size:13.5px; max-width:80ch}
+.doc-outline .version {display:block; margin-top:6px; font-size:12px}
+@media(max-width:650px){.doc-outline li {grid-template-columns:minmax(0,1fr); gap:8px; padding:16px}}
 dialog {padding:0; border:1px solid var(--line); border-radius:16px; width:min(640px,92vw); color:var(--ink); margin:10vh auto auto; max-height:80vh; box-shadow:0 30px 90px #0b263930}
 dialog::backdrop,#shade {background:#0d233b73; backdrop-filter:blur(3px)}
 dialog .flex {padding:11px 18px; border-bottom:1px solid var(--line)}
@@ -426,7 +434,7 @@ function table(heads, rows, stacked=false) {
 function row(r) {
   const [kind,name,tint] = types[r.kind];
   const type = r.assay || kind;
-  const extra = r.kind==='protocol' ? 'v'+r.version+' · '+(r.steps||[]).length+' steps' : r.repeat || r.passage || '';
+  const extra = r.kind==='protocol' ? 'v'+r.version+(r.steps?.length?' · '+r.steps.length+' steps':'') : r.repeat || r.passage || '';
   return `<a class="record" href="${idLink(r.id)}">${symbol(r.assay==='Imaging'?'microscope':name,tint)}
     <span class="grow"><b>${h(r.title)}</b><small><span class="mono">${h(r.id)}</span>${[type,extra,fmt(r.date)].filter(Boolean).map(t=>' · '+h(t)).join('')}</small></span>
     ${tag(r.status)}${icon('arrow')}</a>`;
@@ -450,7 +458,13 @@ function review() {
   function item(name,tint,title,body,footer='') {
     msgs.push(`<div class="review">${symbol(name,tint)}<div class="grow"><b>${h(title)}</b><p>${h(body)}</p>${footer}</div></div>`);
   }
-  for (const d of data.drafts) item('draft','violet',d.title,d.questions?.join(' ') || 'Draft awaiting review in Codex.',`<small class="muted mono">${h(d.id)}</small>`);
+  for (const d of data.drafts) {
+    const template = d.kind === 'protocol-template';
+    const note = template ? 'Template draft' : 'Draft awaiting review in Codex.';
+    item('draft','violet',d.title,d.questions?.join(' ') || note,
+      `<small class="muted mono">${h(d.id)}</small>` +
+      (template ? '<br><a href="#protocols">View in Protocol Library</a>' : ''));
+  }
   for (const t of tasks.filter(t=>t.date<=today && taskOpen(t))) {
     if(t.date<today) item('clock','blue',t.status==='deferred'?'Deferred task':'Unfinished task',t.title,`<a href="${idLink(t.id)}">${shortDay(t.date)} · ${h(t.id)}</a>`);
     for(const alert of alerts(t)) {
@@ -522,15 +536,48 @@ function experiments(selected) {
     (all.length?`<nav class="picker" aria-label="Filter experiments">${options}</nav>`:'')+
     panel('Experiment records',rows.map(row).join('') || empty('experiments','No matching records','Plans and runs will appear here when approved.'),`<span class="badge gray">${rows.length}</span>`);
 }
-function protocols() {
+function documentOutline(items) {
+  const rows=items.map(item=>{
+    const module=item.type==='module';
+    const source=rec.get(item.protocol_id);
+    const version=source ? `<a href="${idLink(source.id)}">${h(source.title)} · v${source.version} · ${h(source.id)}</a>`
+      : 'No version selected';
+    return `<li>
+      <div><small class="${module?'module-label':''}">${module?'Module':'Section'}</small><h3>${h(item.title)}</h3>
+        ${module?`<span class="version muted">${version}</span>`:''}</div>
+      <div><small>${h(item.scope)}</small><p>${h(item.description)}</p></div>
+    </li>`;
+  }).join('');
+  return panel('Document outline',`<ul class="doc-outline">${rows}</ul>`);
+}
+function protocols(draftId) {
+  const drafts=data.drafts.filter(d=>d.kind==='protocol-template');
+  if (draftId) {
+    const d=drafts.find(d=>d.id===draftId);
+    const back=`<a class="trail" href="#protocols">${icon('back')}Protocol Library</a>`;
+    if(!d?.outline) return back+head('Outline unavailable','Check the current draft or an approved version in the library.');
+    const status=`<div class="flex"><span class="badge violet">${d.staged?'Preview prepared':'Draft'}</span>
+      <span class="mono muted">${h(d.id)}</span><small class="muted">Created ${h(fmt(d.date))}</small></div>`;
+    return back+head(d.title,'Sections belong to this document. Modules can be reused independently.','',status)+documentOutline(d.outline);
+  }
+  const working=drafts.length ? panel('Template drafts',drafts.map(d=>
+    `<div class="review">${symbol('draft','violet')}
+      <div class="grow"><b>${h(d.title)}</b>
+        <p>Created ${h(fmt(d.date))} · <span class="mono">${h(d.id)}</span></p>
+        ${d.outline?`<a href="#protocols/${h(d.id)}">View outline${icon('arrow')}</a>`:''}
+      </div>
+      <span class="badge violet">${d.staged?'Preview prepared':'Draft'}</span>
+    </div>`).join('')) : '';
   const families=group(ofKind('protocol'),'family');
   const library=[...families].map(([family,versions])=>{
     const [latest,...older]=versions.sort((a,b)=>b.version-a.version);
     const revisions=older.length?`<details><summary>Previous versions (${older.length})</summary>${older.map(row).join('')}</details>`:'';
     return panel(family,`<div class="family">${row(latest)}${revisions}</div>`,`<span class="badge gray">Latest · v${latest.version}</span>`);
   }).join('');
-  return head('Protocol Library','Open a version for its steps, original file and linked experiments.')+
-    `<div class="stack">${library||panel('Protocol families',empty('protocols','No protocols yet','Provide a document or start a blank template in Codex.'))}</div>`;
+  const blurb=drafts.length ? 'Use the draft ID in Codex to review or edit a template. Only approved versions can be linked to records.'
+    : 'Open a version for its steps, original file and linked experiments.';
+  return head('Protocol Library',blurb)+
+    `<div class="stack">${working+library||panel('Protocol families',empty('protocols','No protocols yet','Provide a document or start a blank template in Codex.'))}</div>`;
 }
 function recordPage(r) {
   const [type,,,section]=types[r.kind];
@@ -680,7 +727,8 @@ function detail(r) {
       body = fields('Version details', [['Family', plain(r.family)], ['Version', 'v' + h(r.version)],
         ...(r.source ? [['Original file', file(r.source)]] : []),
         ...(r.sha256 ? [['SHA-256', '<span class="mono">' + h(r.sha256) + '</span>']] : [])]);
-      body += panel('Protocol steps', r.steps?.length
+      if (r.outline) body += documentOutline(r.outline);
+      if (r.steps?.length || !r.outline) body += panel('Protocol steps', r.steps?.length
         ? table(['#', 'Step'], r.steps.map((text, i) => [String(i + 1), plain(text)]))
         : blank('Empty template. No steps recorded.'));
       break;
